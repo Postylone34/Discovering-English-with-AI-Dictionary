@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BRAINBOT ENGINE - Pasado Simple en Inglés</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        bot: {
+                            cobalt: '#1E73D8',
+                            cobaltDark: '#1557A8',
+                            cobaltLight: '#247CE0',
+                            cyan: '#19D3FF',
+                            cyanBright: '#38E4FF',
+                            visor: '#0E1928',
+                            visorLight: '#132236',
+                            ice: '#F2F8FD',
+                            iceBorder: '#D5E5F5',
+                            metal: '#5C7085'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(180deg, #F2F8FD 0%, #EBF5FC 100%);
+            color: #0E1928;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        .font-display {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        @keyframes botFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(1.2deg); }
+        }
+        .animate-bot-float {
+            animation: botFloat 3.4s ease-in-out infinite;
+        }
+        @keyframes botCelebrate {
+            0%, 100% { transform: translateY(0) scale(1); }
+            35% { transform: translateY(-10px) scale(1.06) rotate(-3deg); }
+            70% { transform: translateY(-4px) scale(1.03) rotate(3deg); }
+        }
+        .animate-bot-celebrate {
+            animation: botCelebrate 0.65s ease-in-out;
+        }
+        @keyframes ledGlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.78; }
+        }
+        .animate-led-glow {
+            animation: ledGlow 2.2s infinite ease-in-out;
+        }
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #EBF5FC;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #B8D2EB;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1E73D8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#19D3FF]/30 selection:text-[#0E1928]">
+
+    <!-- NOTIFICACIÓN FLOTANTE -->
+    <div id="appToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#0E1928] text-white px-5 py-3 rounded-2xl shadow-xl border border-[#19D3FF] text-sm font-bold flex items-center gap-2.5 transition-all">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#19D3FF] animate-ping"></span>
+        <span id="appToastMsg">Listo</span>
+    </div>
+
+    <!-- HEADER / BARRA DE NAVEGACIÓN PRINCIPAL -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-[#D5E5F5] sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo y Mascota BRAINBOT ENGINE -->
+                <div class="flex items-center gap-3 cursor-pointer group" onclick="switchTab('dictionary')">
+                    <div id="headerMascotSlot" class="w-14 h-14 rounded-2xl bg-gradient-to-b from-[#EBF5FC] to-[#D5E5F5] border border-[#B8D4EE] flex items-center justify-center p-1 shadow-sm group-hover:border-[#1E73D8] transition overflow-visible">
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-display font-extrabold text-xl sm:text-2xl text-[#0E1928] tracking-tight">
+                                BRAINBOT <span class="text-[#1E73D8]">ENGINE</span>
+                            </h1>
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#19D3FF] shadow-[0_0_8px_#19D3FF] animate-pulse"></span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-[#5C7085] font-semibold">Pasado Simple en Inglés</p>
+                    </div>
+                </div>
+
+                <!-- Controles de Voz (Velocidad y Acento) -->
+                <div class="hidden md:flex items-center gap-3 bg-[#F2F8FD] px-3.5 py-2 rounded-2xl border border-[#D5E5F5]">
+                    <i data-lucide="volume-2" class="w-4 h-4 text-[#1E73D8]"></i>
+                    <span class="text-xs font-semibold text-[#5C7085]">Voz:</span>
+                    <select id="voiceAccent" class="text-xs font-bold bg-white border border-[#D5E5F5] rounded-lg px-2 py-1 text-[#0E1928] focus:outline-none focus:ring-2 focus:ring-[#1E73D8]">
+                        <option value="en-US">🇺🇸 Inglés (EE.UU.)</option>
+                        <option value="en-GB">🇬🇧 Inglés (Reino Unido)</option>
+                    </select>
+                    <select id="voiceSpeed" class="text-xs font-bold bg-white border border-[#D5E5F5] rounded-lg px-2 py-1 text-[#0E1928] focus:outline-none focus:ring-2 focus:ring-[#1E73D8]">
+                        <option value="0.95">Normal (1x)</option>
+                        <option value="0.7">Lento (0.7x)</option>
+                    </select>
+                </div>
+
+                <!-- Botón menú móvil -->
+                <button id="mobileMenuBtn" class="lg:hidden p-3 rounded-xl bg-[#F2F8FD] border border-[#D5E5F5] text-[#0E1928] hover:bg-[#EBF5FC] transition" aria-label="Abrir menú">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- NAVEGACIÓN POR PESTAÑAS (ESCRITORIO) -->
+            <nav class="hidden lg:flex gap-2 pb-3 overflow-x-auto" aria-label="Secciones principales">
+                <button onclick="switchTab('dictionary')" id="tab-dictionary" class="nav-tab active flex items-center gap-2.5 px-5 py-3 rounded-xl font-display font-bold text-base transition-all bg-[#1E73D8] text-white shadow-md shadow-[#1E73D8]/25">
+                    <i data-lucide="book-open-check" class="w-5 h-5"></i>
+                    1. Diccionario IA BRAINBOT ENGINE
+                </button>
+                <button onclick="switchTab('explore')" id="tab-explore" class="nav-tab flex items-center gap-2.5 px-5 py-3 rounded-xl font-display font-bold text-base transition-all text-[#5C7085] hover:bg-[#F2F8FD] hover:text-[#0E1928]">
+                    <i data-lucide="layers" class="w-5 h-5"></i>
+                    2. Explorar Verbos
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-quiz" class="nav-tab flex items-center gap-2.5 px-5 py-3 rounded-xl font-display font-bold text-base transition-all text-[#5C7085] hover:bg-[#F2F8FD] hover:text-[#0E1928]">
+                    <i data-lucide="clipboard-check" class="w-5 h-5"></i>
+                    3. Diagnóstico
+                </button>
+                <button onclick="switchTab('exercises')" id="tab-exercises" class="nav-tab flex items-center gap-2.5 px-5 py-3 rounded-xl font-display font-bold text-base transition-all text-[#5C7085] hover:bg-[#F2F8FD] hover:text-[#0E1928]">
+                    <i data-lucide="pen-tool" class="w-5 h-5"></i>
+                    4. Ejercicios -ed
+                </button>
+                <button onclick="switchTab('game')" id="tab-game" class="nav-tab flex items-center gap-2.5 px-5 py-3 rounded-xl font-display font-bold text-base transition-all text-[#5C7085] hover:bg-[#F2F8FD] hover:text-[#0E1928]">
+                    <i data-lucide="gamepad-2" class="w-5 h-5"></i>
+                    5. Mini-Juego
+                </button>
+            </nav>
+        </div>
+
+        <!-- NAVEGACIÓN MÓVIL / TABLET DESPLEGABLE -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-[#D5E5F5] px-4 pt-3 pb-5 space-y-2 shadow-lg">
+            <button onclick="switchTab('dictionary'); toggleMobileMenu()" id="mob-tab-dictionary" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-display font-bold text-base bg-[#1E73D8] text-white">
+                <i data-lucide="book-open-check" class="w-5 h-5"></i> 1. Diccionario IA BRAINBOT ENGINE
+            </button>
+            <button onclick="switchTab('explore'); toggleMobileMenu()" id="mob-tab-explore" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-display font-bold text-base text-[#0E1928] hover:bg-[#F2F8FD]">
+                <i data-lucide="layers" class="w-5 h-5"></i> 2. Exploración de Verbos
+            </button>
+            <button onclick="switchTab('quiz'); toggleMobileMenu()" id="mob-tab-quiz" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-display font-bold text-base text-[#0E1928] hover:bg-[#F2F8FD]">
+                <i data-lucide="clipboard-check" class="w-5 h-5"></i> 3. Cuestionario Inicial
+            </button>
+            <button onclick="switchTab('exercises'); toggleMobileMenu()" id="mob-tab-exercises" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-display font-bold text-base text-[#0E1928] hover:bg-[#F2F8FD]">
+                <i data-lucide="pen-tool" class="w-5 h-5"></i> 4. Ejercicios Reglas -ed
+            </button>
+            <button onclick="switchTab('game'); toggleMobileMenu()" id="mob-tab-game" class="w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-display font-bold text-base text-[#0E1928] hover:bg-[#F2F8FD]">
+                <i data-lucide="gamepad-2" class="w-5 h-5"></i> 5. Mini-Juego: BRAINBOT Challenge
+            </button>
+            <div class="pt-3 mt-2 border-t border-[#D5E5F5] flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-[#5C7085]">Configuración de Audio:</span>
+                <div class="flex gap-2">
+                    <select onchange="document.getElementById('voiceAccent').value=this.value" class="text-xs font-bold bg-[#F2F8FD] border border-[#D5E5F5] rounded-lg px-2.5 py-2 text-[#0E1928]">
+                        <option value="en-US">🇺🇸 US</option>
+                        <option value="en-GB">🇬🇧 UK</option>
+                    </select>
+                    <select onchange="document.getElementById('voiceSpeed').value=this.value" class="text-xs font-bold bg-[#F2F8FD] border border-[#D5E5F5] rounded-lg px-2.5 py-2 text-[#0E1928]">
+                        <option value="0.95">1x Normal</option>
+                        <option value="0.7">0.7x Lento</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- ===================================================================== -->
+        <!-- SECCIÓN 1: DICCIONARIO IA BRAINBOT ENGINE                             -->
+        <!-- ===================================================================== -->
+        <section id="section-dictionary" class="app-section space-y-8">
+            
+            <!-- Buscador Inteligente + Mascota Guía -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-[#D5E5F5] relative overflow-hidden">
+                <div class="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#19D3FF]/10 blur-2xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-[#1E73D8]/10 blur-2xl pointer-events-none"></div>
+
+                <div class="relative flex flex-col lg:flex-row items-center gap-6 lg:gap-10 max-w-5xl mx-auto">
+                    <!-- Mascota BRAINBOT ENGINE Destacada -->
+                    <div class="shrink-0 flex flex-col items-center">
+                        <div id="heroMascotSlot" class="w-36 h-40 sm:w-44 sm:h-48 animate-bot-float drop-shadow-md">
+                        </div>
+                        <span class="mt-1 px-3 py-1 rounded-full text-[11px] font-extrabold bg-[#0E1928] text-[#38E4FF] tracking-wider shadow-xs">
+                            ASISTENTE IA ACTIVO
+                        </span>
+                    </div>
+
+                    <!-- Texto y Barra de Búsqueda -->
+                    <div class="flex-1 w-full text-center lg:text-left space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold bg-[#EBF5FC] text-[#1E73D8] border border-[#D5E5F5]">
+                            <span class="w-2 h-2 rounded-full bg-[#19D3FF]"></span>
+                            BRAINBOT ENGINE • Motor Morfológico + Base de Datos
+                        </div>
+                        <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-[#0E1928] leading-tight">
+                            Diccionario IA <span class="text-[#1E73D8]">BRAINBOT ENGINE</span>
+                        </h2>
+                        <p class="text-[#5C7085] text-base sm:text-lg">
+                            Escribe cualquier verbo en infinitivo (ej. <span class="font-bold text-[#1E73D8]">study, go, stop, play, work</span>) o haz clic en un verbo de la lista inferior.
+                        </p>
+
+                        <div class="relative pt-1">
+                            <div class="relative flex items-center">
+                                <i data-lucide="search" class="w-6 h-6 text-[#5C7085] absolute left-5 pointer-events-none"></i>
+                                <input 
+                                    type="text" 
+                                    id="verbSearchInput" 
+                                    placeholder="Escribe un verbo en inglés... (ej. watch, buy, plan)" 
+                                    autocomplete="off"
+                                    class="w-full pl-14 pr-28 py-4 sm:py-5 text-lg sm:text-xl font-semibold bg-[#F2F8FD] border-2 border-[#D5E5F5] rounded-2xl focus:bg-white focus:border-[#1E73D8] focus:ring-4 focus:ring-[#19D3FF]/25 outline-none transition-all text-[#0E1928] placeholder:text-[#8FA4B8]"
+                                >
+                                <button 
+                                    id="clearSearchBtn"
+                                    onclick="clearSearch()"
+                                    class="hidden absolute right-24 p-2 text-[#5C7085] hover:text-[#0E1928]"
+                                    title="Limpiar búsqueda">
+                                    <i data-lucide="x-circle" class="w-5 h-5"></i>
+                                </button>
+                                <button 
+                                    onclick="handleSearchSubmit()"
+                                    class="absolute right-2.5 px-5 py-2.5 sm:py-3 bg-[#1E73D8] hover:bg-[#1557A8] active:scale-95 text-white font-display font-bold rounded-xl transition shadow-sm">
+                                    Buscar
+                                </button>
+                            </div>
+                            <div id="autocompleteDropdown" class="hidden absolute left-0 right-0 mt-2 bg-white border border-[#D5E5F5] rounded-2xl shadow-xl z-30 max-h-64 overflow-y-auto divide-y divide-[#F2F8FD]"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TARJETA DE RESULTADO DESTACADA -->
+            <div id="dictionaryResultCard" class="bg-white rounded-3xl p-6 sm:p-10 shadow-md border-2 border-[#D5E5F5] transition-all">
+            </div>
+
+            <!-- PANEL VISIBLE DE "REGLAS DE LA -ED" -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-[#D5E5F5]">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                    <div>
+                        <h3 class="font-display font-extrabold text-xl sm:text-2xl text-[#0E1928] flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-xl bg-[#0E1928] text-[#38E4FF] flex items-center justify-center shadow-xs">
+                                <i data-lucide="lightbulb" class="w-5 h-5"></i>
+                            </span>
+                            Reglas Ortográficas de la <span class="text-[#1E73D8]">-ed</span> (Verbos Regulares)
+                        </h3>
+                        <p class="text-[#5C7085] text-sm sm:text-base mt-1">Guía visual rápida de BRAINBOT ENGINE para proyectar y explicar en clase cómo formar el pasado regular.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                    <!-- Regla 1 -->
+                    <div class="bg-[#F2F8FD] hover:bg-[#EBF5FC] border border-[#D5E5F5] hover:border-[#1E73D8] rounded-2xl p-5 transition-all flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-lg text-xs font-extrabold bg-[#1E73D8] text-white mb-3">REGLA 1: GENERAL</span>
+                            <h4 class="font-display font-bold text-lg text-[#0E1928] mb-2">Añadir <span class="text-[#1E73D8]">-ed</span></h4>
+                            <p class="text-sm text-[#5C7085] leading-relaxed mb-4">A la mayoría de los verbos regulares simplemente se les agrega <strong>-ed</strong> al final.</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-[#D5E5F5] space-y-2">
+                            <div class="flex items-center justify-between text-sm font-bold text-[#0E1928]">
+                                <span>work → <span class="text-[#1E73D8]">worked</span></span>
+                                <button onclick="speakText('worked')" class="p-1.5 rounded-lg bg-[#EBF5FC] text-[#1E73D8] hover:bg-[#1E73D8] hover:text-white transition" title="Escuchar"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+                            </div>
+                            <div class="flex items-center justify-between text-sm font-bold text-[#0E1928]">
+                                <span>play → <span class="text-[#1E73D8]">played</span></span>
+                                <button onclick="speakText('played')" class="p-1.5 rounded-lg bg-[#EBF5FC] text-[#1E73D8] hover:bg-[#1E73D8] hover:text-white transition" title="Escuchar"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Regla 2 -->
+                    <div class="bg-[#F2F8FD] hover:bg-[#EBF5FC] border border-[#D5E5F5] hover:border-[#19D3FF] rounded-2xl p-5 transition-all flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-lg text-xs font-extrabold bg-[#0E1928] text-[#38E4FF] mb-3">REGLA 2: TERMINA EN -E</span>
+                            <h4 class="font-display font-bold text-lg text-[#0E1928] mb-2">Añadir solo <span class="text-[#1E73D8]">-d</span></h4>
+                            <p class="text-sm text-[#5C7085] leading-relaxed mb-4">Si el verbo ya termina en la letra <strong>-e</strong> muda, solo añadimos <strong>-d</strong>.</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-[#D5E5F5] space-y-2">
+                            <div class="flex items-center justify-between text-sm font-bold text-[#0E1928]">
+                                <span>dance → <span class="text-[#1E73D8]">danced</span></span>
+                                <button onclick="speakText('danced')" class="p-1.5 rounded-lg bg-[#EBF5FC] text-[#1E73D8] hover:bg-[#1E73D8] hover:text-white transition" title="Escuchar"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+                            </div>
+                            <div class="flex items-center justify-between text-sm font-bold text-[#0E1928]">
+                                <span>live → <span class="text-[#1E73D8]">lived</span></span>
+                                <button onclick="speakText('lived')" class="p-1.5 rounded-lg bg-[#EBF5FC] text-[#1E73D8] hover:bg-[#1E73D8] hover:text-white transition" title="Escuchar"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Regla 3 -->
+                    <div class="bg-[#F2F8FD] hover:bg-[#EBF5FC] border border-[#D5E5F5] hover:border-[#1E73D8] rounded-2xl p-5 transition-all flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-lg text-xs font-extrabold bg-sky-100 text-[#1557A8] mb-3">REGLA 3: CONSONANTE + Y</span>
+                            <h4 class="font-display font-bold text-lg text-[#0E1928] mb-2">Cambiar <span class="text-[#1E73D8]">y → ied</span></h4>
+                            <p class="text-sm text-[#5C7085] leading-relaxed mb-4">Si termina en <strong>consonante + y</strong>, se cambia la <em>y</em> por <em>i</em> y se agrega <strong>-ed</strong>. (Vocal + y: <em>played</em>).</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-[#D5E5F5] space-y-2">
+                            <div class="flex items-center justify-between text-sm font-bold text-[#0E1928]">
+                                <span>study → <span class="text-[#1E73D8]">studied</span></span>
+                                <button onclick="speakText('studied')" class="p-1.5 rounded-lg bg-[#EBF5FC] text-[#1E73D8] hover:bg-[#1E73D8] hover:text-white transition" title="Escuchar"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+                            </div>
+                            <div class="flex items-center justify-between text-sm font-bold text-[#0E1928]">
+                                <span>try → <span class="text-[#1E73D8]">tried</span></span>
+                                <button onclick="speakText('tried')" class="p-1.5 rounded-lg bg-[#EBF5FC] text-[#1E73D8] hover:bg-[#1E73D8] hover:text-white transition" title="Escuchar"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Regla 4 -->
+                    <div class="bg-[#F2F8FD] hover:bg-[#EBF5FC] border border-[#D5E5F5] hover:border-[#19D3FF] rounded-2xl p-5 transition-all flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-3 py-1 rounded-lg text-xs font-extrabold bg-[#19D3FF]/25 text-[#0E1928] mb-3">REGLA 4: C-V-C CORTA</span>
+                            <h4 class="font-display font-bold text-lg text-[#0E1928] mb-2">Doblar consonante + <span class="text-[#1E73D8]">-ed</span></h4>
+                            <p class="text-sm text-[#5C7085] leading-relaxed mb-4">Verbos cortos acentuados terminados en <strong>Consonante-Vocal-Consonante</strong> duplican la última letra (excepto w, x, y).</p>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl border border-[#D5E5F5] space-y-2">
+                            <div class="flex items-center justify-between text-sm font-bold text-[#0E1928]">
+                                <span>stop → <span class="text-[#1E73D8]">stopped</span></span>
+                                <button onclick="speakText('stopped')" class="p-1.5 rounded-lg bg-[#EBF5FC] text-[#1E73D8] hover:bg-[#1E73D8] hover:text-white transition" title="Escuchar"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+                            </div>
+                            <div class="flex items-center justify-between text-sm font-bold text-[#0E1928]">
+                                <span>plan → <span class="text-[#1E73D8]">planned</span></span>
+                                <button onclick="speakText('planned')" class="p-1.5 rounded-lg bg-[#EBF5FC] text-[#1E73D8] hover:bg-[#1E73D8] hover:text-white transition" title="Escuchar"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LISTA PRECARGADA DE VERBOS COMUNES -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-[#D5E5F5]">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h3 class="font-display font-extrabold text-xl sm:text-2xl text-[#0E1928]">Verbos Frecuentes Precargados (<span id="dictCountBadge">56</span>)</h3>
+                        <p class="text-[#5C7085] text-sm sm:text-base">Haz clic en cualquier verbo para cargarlo en el visor principal de proyección.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="filterDictList('all')" id="dict-filter-all" class="dict-filter-btn px-4 py-2.5 rounded-xl font-bold text-sm bg-[#0E1928] text-white transition">Todos</button>
+                        <button onclick="filterDictList('regular')" id="dict-filter-regular" class="dict-filter-btn px-4 py-2.5 rounded-xl font-bold text-sm bg-[#F2F8FD] text-[#0E1928] border border-[#D5E5F5] hover:bg-[#EBF5FC] transition">Regulares</button>
+                        <button onclick="filterDictList('irregular')" id="dict-filter-irregular" class="dict-filter-btn px-4 py-2.5 rounded-xl font-bold text-sm bg-[#F2F8FD] text-[#0E1928] border border-[#D5E5F5] hover:bg-[#EBF5FC] transition">Irregulares</button>
+                    </div>
+                </div>
+
+                <div id="preloadedVerbsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECCIÓN 2: EXPLORACIÓN DE VERBOS                                      -->
+        <!-- ===================================================================== -->
+        <section id="section-explore" class="app-section hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-[#D5E5F5]">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-[#0E1928]">Exploración de Verbos</h2>
+                        <p class="text-[#5C7085] text-base mt-1">Haz clic sobre cada tarjeta para descubrir su pasado simple, ejemplo y pronunciación.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="bg-[#F2F8FD] p-1.5 rounded-2xl flex gap-1 border border-[#D5E5F5]">
+                            <button onclick="setExploreFilter('all')" id="exp-filter-all" class="exp-filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-[#0E1928] shadow-sm">Todos</button>
+                            <button onclick="setExploreFilter('regular')" id="exp-filter-regular" class="exp-filter-btn px-4 py-2 rounded-xl text-sm font-bold text-[#5C7085] hover:text-[#0E1928]">Regulares</button>
+                            <button onclick="setExploreFilter('irregular')" id="exp-filter-irregular" class="exp-filter-btn px-4 py-2 rounded-xl text-sm font-bold text-[#5C7085] hover:text-[#0E1928]">Irregulares</button>
+                        </div>
+                        <div class="bg-[#EBF5FC] p-1.5 rounded-2xl flex gap-1 border border-[#D5E5F5]">
+                            <button onclick="setExploreMode('grid')" id="exp-mode-grid" class="px-4 py-2 rounded-xl text-sm font-bold bg-[#1E73D8] text-white shadow-sm flex items-center gap-1.5">
+                                <i data-lucide="layout-grid" class="w-4 h-4"></i> Cuadrícula
+                            </button>
+                            <button onclick="setExploreMode('flashcard')" id="exp-mode-flashcard" class="px-4 py-2 rounded-xl text-sm font-bold text-[#1E73D8] hover:bg-white/70 flex items-center gap-1.5">
+                                <i data-lucide="presentation" class="w-4 h-4"></i> Proyector 1x1
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="exploreGridView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            </div>
+
+            <div id="exploreFlashcardView" class="hidden max-w-3xl mx-auto space-y-6">
+                <div class="flex items-center justify-between text-sm font-bold text-[#5C7085] px-2">
+                    <span id="flashcardCounter">Tarjeta 1 de 56</span>
+                    <button onclick="shuffleFlashcards()" class="flex items-center gap-1.5 text-[#1E73D8] hover:text-[#1557A8] bg-[#EBF5FC] border border-[#D5E5F5] px-3.5 py-2 rounded-xl">
+                        <i data-lucide="shuffle" class="w-4 h-4"></i> Mezclar tarjetas
+                    </button>
+                </div>
+
+                <div class="perspective-1000 w-full h-[390px] sm:h-[430px] cursor-pointer" onclick="flipCurrentFlashcard()">
+                    <div id="flashcardInner" class="relative w-full h-full transform-style-3d">
+                        <div class="absolute inset-0 backface-hidden bg-white rounded-3xl border-2 border-[#D5E5F5] shadow-lg p-8 flex flex-col items-center justify-center text-center">
+                            <span id="fcFrontBadge" class="px-4 py-1.5 rounded-full text-sm font-extrabold uppercase tracking-wider mb-6">VERBO</span>
+                            <p class="text-[#8FA4B8] font-semibold text-base sm:text-lg mb-2">Infinitivo (Base Form)</p>
+                            <h3 id="fcFrontWord" class="font-display font-extrabold text-5xl sm:text-7xl text-[#0E1928] mb-4">go</h3>
+                            <p id="fcFrontMeaning" class="text-xl sm:text-2xl font-medium text-[#5C7085] mb-8">(ir)</p>
+                            <div class="inline-flex items-center gap-2 text-[#1E73D8] font-bold text-base bg-[#EBF5FC] border border-[#D5E5F5] px-5 py-2.5 rounded-2xl">
+                                <i data-lucide="rotate-cw" class="w-5 h-5"></i> Toca la tarjeta para ver el Pasado Simple
+                            </div>
+                        </div>
+
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-[#0E1928] via-[#132236] to-[#1E73D8] text-white rounded-3xl shadow-xl border-2 border-[#19D3FF]/40 p-8 flex flex-col items-center justify-center text-center">
+                            <span id="fcBackRule" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-[#1E73D8]/50 border border-[#38E4FF]/30 text-[#38E4FF] mb-4">Regla</span>
+                            <div class="flex items-center gap-4 mb-2">
+                                <span id="fcBackInf" class="text-2xl sm:text-3xl font-bold text-sky-200">go</span>
+                                <i data-lucide="arrow-right" class="w-7 h-7 text-[#38E4FF]"></i>
+                                <span id="fcBackPast" class="font-display font-extrabold text-4xl sm:text-6xl text-white">went</span>
+                            </div>
+                            <p id="fcBackIpa" class="font-mono text-lg sm:text-xl text-[#38E4FF] mb-6">/went/</p>
+                            
+                            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 sm:p-5 max-w-xl w-full mb-6 border border-white/15">
+                                <p id="fcBackExample" class="text-lg sm:text-xl font-semibold text-white mb-1">"They went to the cinema yesterday."</p>
+                                <p id="fcBackExampleEs" class="text-sm text-sky-200">Ellos fueron al cine ayer.</p>
+                            </div>
+
+                            <div class="flex flex-wrap justify-center gap-3" onclick="event.stopPropagation()">
+                                <button id="fcSpeakVerbBtn" class="px-6 py-3 rounded-2xl bg-[#19D3FF] hover:bg-[#38E4FF] text-[#0E1928] font-display font-extrabold text-base flex items-center gap-2 shadow-md transition">
+                                    <i data-lucide="volume-2" class="w-5 h-5"></i> Escuchar Verbo
+                                </button>
+                                <button id="fcSpeakExBtn" class="px-6 py-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-display font-bold text-base flex items-center gap-2 transition">
+                                    <i data-lucide="message-square-quote" class="w-5 h-5"></i> Escuchar Ejemplo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-4">
+                    <button onclick="prevFlashcard()" class="flex-1 py-4 px-6 rounded-2xl bg-white hover:bg-[#F2F8FD] border-2 border-[#D5E5F5] font-display font-bold text-lg text-[#0E1928] flex items-center justify-center gap-2 shadow-sm transition">
+                        <i data-lucide="chevron-left" class="w-6 h-6"></i> Anterior
+                    </button>
+                    <button onclick="nextFlashcard()" class="flex-1 py-4 px-6 rounded-2xl bg-[#1E73D8] hover:bg-[#1557A8] font-display font-bold text-lg text-white flex items-center justify-center gap-2 shadow-md transition">
+                        Siguiente <i data-lucide="chevron-right" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECCIÓN 3: CUESTIONARIO INICIAL (DIAGNÓSTICO)                         -->
+        <!-- ===================================================================== -->
+        <section id="section-quiz" class="app-section hidden max-w-4xl mx-auto">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-[#D5E5F5]">
+                <div id="quizHeader" class="mb-8">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-sm font-bold bg-[#EBF5FC] text-[#1E73D8] border border-[#D5E5F5]">
+                            <i data-lucide="help-circle" class="w-4 h-4"></i> Evaluación Diagnóstica BRAINBOT
+                        </span>
+                        <span id="quizProgressText" class="font-display font-bold text-[#5C7085] text-base">Pregunta 1 de 10</span>
+                    </div>
+                    <div class="w-full h-3 bg-[#EBF5FC] rounded-full overflow-hidden">
+                        <div id="quizProgressBar" class="h-full bg-gradient-to-r from-[#1E73D8] to-[#19D3FF] transition-all duration-300" style="width: 10%"></div>
+                    </div>
+                </div>
+
+                <div id="quizQuestionContainer" class="space-y-6">
+                </div>
+
+                <div id="quizResultContainer" class="hidden space-y-8">
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECCIÓN 4: EJERCICIOS DE REGLAS ORTOGRÁFICAS DE LA -ED                -->
+        <!-- ===================================================================== -->
+        <section id="section-exercises" class="app-section hidden max-w-4xl mx-auto space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-[#D5E5F5]">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#EBF5FC]">
+                    <div class="flex items-center gap-4">
+                        <div id="exerciseMascotSlot" class="w-16 h-16 shrink-0 rounded-2xl bg-[#F2F8FD] border border-[#D5E5F5] p-1 flex items-center justify-center">
+                        </div>
+                        <div>
+                            <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-[#0E1928]">Práctica de Reglas de la <span class="text-[#1E73D8]">-ed</span></h2>
+                            <p class="text-[#5C7085] text-base mt-1">Resuelve ejercicios interactivos con retroalimentación inmediata.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="bg-[#0E1928] border border-[#1E73D8] px-5 py-2.5 rounded-2xl text-center">
+                            <span class="block text-xs font-bold text-[#38E4FF] uppercase">Aciertos</span>
+                            <span id="exScoreDisplay" class="font-display font-extrabold text-2xl text-white">0 / 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 my-6">
+                    <button onclick="setExerciseMode('typeA')" id="ex-mode-typeA" class="ex-mode-btn p-4 rounded-2xl border-2 border-[#1E73D8] bg-[#EBF5FC] text-left transition">
+                        <span class="block text-xs font-extrabold text-[#1E73D8] uppercase mb-1">Modo A</span>
+                        <span class="font-display font-bold text-base text-[#0E1928] block">Escribir el Pasado</span>
+                        <span class="text-xs text-[#5C7085]">Completa la forma correcta</span>
+                    </button>
+                    <button onclick="setExerciseMode('typeB')" id="ex-mode-typeB" class="ex-mode-btn p-4 rounded-2xl border-2 border-[#D5E5F5] bg-white hover:border-[#1E73D8]/50 text-left transition">
+                        <span class="block text-xs font-extrabold text-[#1557A8] uppercase mb-1">Modo B</span>
+                        <span class="font-display font-bold text-base text-[#0E1928] block">Identificar la Regla</span>
+                        <span class="text-xs text-[#5C7085]">Elige qué regla -ed aplica</span>
+                    </button>
+                    <button onclick="setExerciseMode('typeC')" id="ex-mode-typeC" class="ex-mode-btn p-4 rounded-2xl border-2 border-[#D5E5F5] bg-white hover:border-[#1E73D8]/50 text-left transition">
+                        <span class="block text-xs font-extrabold text-sky-600 uppercase mb-1">Modo C</span>
+                        <span class="font-display font-bold text-base text-[#0E1928] block">Corregir Oraciones</span>
+                        <span class="text-xs text-[#5C7085]">Detecta y arregla el error</span>
+                    </button>
+                </div>
+
+                <div id="exerciseWorkspace" class="bg-[#F2F8FD] rounded-2xl p-6 sm:p-8 border border-[#D5E5F5]">
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SECCIÓN 5: MINI-JUEGO "CONTRA EL RELOJ: BRAINBOT CHALLENGE"           -->
+        <!-- ===================================================================== -->
+        <section id="section-game" class="app-section hidden max-w-4xl mx-auto">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-[#D5E5F5]">
+                
+                <!-- Pantalla de Inicio del Juego -->
+                <div id="gameStartScreen" class="text-center max-w-2xl mx-auto py-4 space-y-6">
+                    <div id="gameMascotSlot" class="w-32 h-36 mx-auto animate-bot-float">
+                    </div>
+                    <div class="space-y-2">
+                        <span class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-[#0E1928] text-[#38E4FF] uppercase tracking-wider">Desafío en Clase</span>
+                        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-[#0E1928]">Contra el Reloj: BRAINBOT Challenge</h2>
+                        <p class="text-[#5C7085] text-base sm:text-lg">Selecciona la forma correcta en pasado simple antes de que se agote el tiempo. ¡Acumula rachas para multiplicar tus puntos!</p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 max-w-md mx-auto text-center">
+                        <div class="bg-[#F2F8FD] p-3.5 rounded-2xl border border-[#D5E5F5]">
+                            <span class="block font-display font-extrabold text-2xl text-[#1E73D8]">45s</span>
+                            <span class="text-xs font-semibold text-[#5C7085]">Tiempo</span>
+                        </div>
+                        <div class="bg-[#F2F8FD] p-3.5 rounded-2xl border border-[#D5E5F5]">
+                            <span class="block font-display font-extrabold text-2xl text-emerald-600">+100</span>
+                            <span class="text-xs font-semibold text-[#5C7085]">Por acierto</span>
+                        </div>
+                        <div class="bg-[#F2F8FD] p-3.5 rounded-2xl border border-[#D5E5F5]">
+                            <span id="highScoreStart" class="block font-display font-extrabold text-2xl text-[#0E1928]">0</span>
+                            <span class="text-xs font-semibold text-[#5C7085]">Récord</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3 pt-2">
+                        <button onclick="startGame()" class="px-8 py-4 rounded-2xl bg-[#1E73D8] hover:bg-[#1557A8] active:scale-95 text-white font-display font-extrabold text-xl shadow-lg shadow-[#1E73D8]/30 flex items-center gap-3 transition">
+                            <i data-lucide="play" class="w-6 h-6 fill-current"></i> ¡Comenzar Desafío!
+                        </button>
+                        <button onclick="toggleGameSound()" id="gameSoundToggleBtn" class="px-5 py-4 rounded-2xl bg-[#F2F8FD] hover:bg-[#EBF5FC] border border-[#D5E5F5] text-[#0E1928] font-bold flex items-center gap-2 transition">
+                            <i data-lucide="volume-2" class="w-5 h-5 text-[#1E73D8]"></i> <span>Sonido: ON</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pantalla Activa del Juego -->
+                <div id="gamePlayScreen" class="hidden space-y-6">
+                    <div class="grid grid-cols-3 gap-3 sm:gap-4">
+                        <div class="bg-[#0E1928] text-white p-4 rounded-2xl flex items-center justify-between border border-[#1E73D8]/40">
+                            <div>
+                                <span class="text-xs text-sky-300 font-bold uppercase block">Tiempo</span>
+                                <span id="gameTimerDisplay" class="font-display font-extrabold text-2xl sm:text-3xl text-[#38E4FF]">45s</span>
+                            </div>
+                            <i data-lucide="timer" class="w-7 h-7 text-[#38E4FF] hidden sm:block"></i>
+                        </div>
+                        <div class="bg-[#EBF5FC] border border-[#D5E5F5] p-4 rounded-2xl flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-[#1E73D8] font-bold uppercase block">Puntos</span>
+                                <span id="gameScoreDisplay" class="font-display font-extrabold text-2xl sm:text-3xl text-[#0E1928]">0</span>
+                            </div>
+                            <i data-lucide="trophy" class="w-7 h-7 text-[#1E73D8] hidden sm:block"></i>
+                        </div>
+                        <div class="bg-[#F2F8FD] border border-[#D5E5F5] p-4 rounded-2xl flex items-center justify-between">
+                            <div>
+                                <span class="text-xs text-[#1557A8] font-bold uppercase block">Racha</span>
+                                <span id="gameStreakDisplay" class="font-display font-extrabold text-2xl sm:text-3xl text-[#1E73D8]">0 ⚡</span>
+                            </div>
+                            <div id="gameMiniMascotSlot" class="w-11 h-11 hidden sm:block"></div>
+                        </div>
+                    </div>
+
+                    <div class="w-full h-3 bg-[#EBF5FC] rounded-full overflow-hidden">
+                        <div id="gameTimeBar" class="h-full bg-gradient-to-r from-[#1E73D8] to-[#19D3FF] transition-all duration-200" style="width: 100%"></div>
+                    </div>
+
+                    <div class="bg-[#F2F8FD] border-2 border-[#D5E5F5] rounded-3xl p-8 text-center space-y-3">
+                        <span id="gameVerbTypeHint" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase">VERBO</span>
+                        <p class="text-[#5C7085] font-semibold text-base">¿Cuál es el pasado simple de...?</p>
+                        <h3 id="gamePromptVerb" class="font-display font-extrabold text-5xl sm:text-6xl text-[#0E1928]">teach</h3>
+                        <p id="gamePromptMeaning" class="text-lg text-[#5C7085] font-medium">(enseñar)</p>
+                    </div>
+
+                    <div id="gameOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    </div>
+                </div>
+
+                <!-- Pantalla Final del Juego -->
+                <div id="gameOverScreen" class="hidden text-center max-w-xl mx-auto py-6 space-y-6">
+                    <div id="gameOverMascotSlot" class="w-28 h-32 mx-auto animate-bot-float"></div>
+                    <div>
+                        <h3 class="font-display font-extrabold text-3xl sm:text-4xl text-[#0E1928]">¡Tiempo Terminado!</h3>
+                        <p id="gameOverMessage" class="text-[#5C7085] text-lg mt-2">¡Excelente velocidad mental!</p>
+                    </div>
+
+                    <div class="bg-[#F2F8FD] rounded-3xl p-6 border border-[#D5E5F5] grid grid-cols-2 gap-4">
+                        <div>
+                            <span class="text-xs font-bold text-[#5C7085] uppercase block">Puntaje Final</span>
+                            <span id="finalGameScore" class="font-display font-extrabold text-4xl text-[#1E73D8]">0</span>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-[#5C7085] uppercase block">Aciertos / Mejor Racha</span>
+                            <span id="finalGameStats" class="font-display font-extrabold text-2xl text-[#0E1928] mt-1 block">0 / 0 ⚡</span>
+                        </div>
+                    </div>
+
+                    <button onclick="startGame()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-[#1E73D8] hover:bg-[#1557A8] text-white font-display font-extrabold text-xl shadow-lg shadow-[#1E73D8]/30 inline-flex items-center justify-center gap-2 transition">
+                        <i data-lucide="rotate-ccw" class="w-6 h-6"></i> Jugar de Nuevo
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER PEDAGÓGICO -->
+    <footer class="bg-white border-t border-[#D5E5F5] mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#5C7085]">
+            <p class="font-medium"><strong class="text-[#0E1928]">BRAINBOT <span class="text-[#1E73D8]">ENGINE</span></strong> — Herramienta interactiva de Pasado Simple.</p>
+            <p class="text-xs">Pronunciación impulsada por Web Speech API • Diseño responsivo para proyección y móviles.</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- LÓGICA DE LA APLICACIÓN                                               -->
+    <!-- ===================================================================== -->
+    <script>
+        function showToast(msg) {
+            const toast = document.getElementById('appToast');
+            const toastMsg = document.getElementById('appToastMsg');
+            if (!toast || !toastMsg) return;
+            toastMsg.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+        }
+
+        function refreshIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        // =========================================================================
+        // 0. ILUSTRACIÓN SVG VECTORIAL DE LA MASCOTA BRAINBOT ENGINE
+        // =========================================================================
+        function getBrainbotMascotSVG(compact) {
+            const uid = Math.random().toString(36).substring(2, 7);
+            if (compact) {
+                return `
+                <svg viewBox="0 0 140 135" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <radialGradient id="cyanOrb_${uid}" cx="35%" cy="35%" r="65%">
+                            <stop offset="0%" stop-color="#A6F4FF"/>
+                            <stop offset="55%" stop-color="#19D3FF"/>
+                            <stop offset="100%" stop-color="#1E73D8"/>
+                        </radialGradient>
+                        <linearGradient id="helmetGrad_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#FFFFFF"/>
+                            <stop offset="100%" stop-color="#DCE8F5"/>
+                        </linearGradient>
+                        <pattern id="ledMatrix_${uid}" width="4" height="4" patternUnits="userSpaceOnUse">
+                            <circle cx="2" cy="2" r="1.35" fill="#38E4FF"/>
+                        </pattern>
+                    </defs>
+                    <path d="M 88 30 Q 98 15 84 10" fill="none" stroke="#1E3A5F" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M 88 30 Q 98 15 84 10" fill="none" stroke="#EBF5FC" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="82" cy="10" r="7.5" fill="url(#cyanOrb_${uid})" stroke="#1E3A5F" stroke-width="2"/>
+                    <rect x="14" y="62" width="12" height="26" rx="6" fill="#DCE8F5" stroke="#1E3A5F" stroke-width="2.5"/>
+                    <rect x="114" y="62" width="12" height="26" rx="6" fill="#DCE8F5" stroke="#1E3A5F" stroke-width="2.5"/>
+                    <rect x="22" y="28" width="96" height="86" rx="28" fill="url(#helmetGrad_${uid})" stroke="#1E3A5F" stroke-width="3"/>
+                    <rect x="31" y="38" width="78" height="64" rx="21" fill="#0E1928" stroke="#2B4C73" stroke-width="2"/>
+                    <path d="M 42 46 Q 70 41 96 47" fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round"/>
+                    <g class="animate-led-glow">
+                        <path d="M 41 75 C 43 60, 62 60, 64 75 C 58 71, 47 71, 41 75 Z" fill="url(#ledMatrix_${uid})"/>
+                        <path d="M 76 75 C 78 60, 97 60, 99 75 C 93 71, 82 71, 76 75 Z" fill="url(#ledMatrix_${uid})"/>
+                    </g>
+                </svg>`;
+            }
+
+            return `
+            <svg viewBox="0 0 260 280" class="w-full h-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="cyanOrbFull_${uid}" cx="35%" cy="35%" r="65%">
+                        <stop offset="0%" stop-color="#B8F7FF"/>
+                        <stop offset="55%" stop-color="#19D3FF"/>
+                        <stop offset="100%" stop-color="#1E73D8"/>
+                    </radialGradient>
+                    <linearGradient id="cobaltCape_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#247CE0"/>
+                        <stop offset="60%" stop-color="#1E73D8"/>
+                        <stop offset="100%" stop-color="#134E96"/>
+                    </linearGradient>
+                    <linearGradient id="bodyWhite_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFFFFF"/>
+                        <stop offset="80%" stop-color="#E6F0FA"/>
+                        <stop offset="100%" stop-color="#C8DCF0"/>
+                    </linearGradient>
+                    <pattern id="ledMatrixFull_${uid}" width="4.5" height="4.5" patternUnits="userSpaceOnUse">
+                        <circle cx="2.2" cy="2.2" r="1.5" fill="#38E4FF"/>
+                    </pattern>
+                </defs>
+                <ellipse cx="122" cy="268" rx="48" ry="7" fill="#1E73D8" fill-opacity="0.14"/>
+                <path d="M 142 132 Q 195 138 242 162 Q 218 196 152 198 Z" fill="url(#cobaltCape_${uid})" stroke="#16355C" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M 148 145 Q 192 152 225 168" fill="none" stroke="#38E4FF" stroke-opacity="0.4" stroke-width="2" stroke-linecap="round"/>
+                <g>
+                    <circle cx="76" cy="144" r="9" fill="#5C7085" stroke="#16355C" stroke-width="2.2"/>
+                    <rect x="48" y="118" width="28" height="16" rx="8" transform="rotate(32 62 126)" fill="url(#bodyWhite_${uid})" stroke="#16355C" stroke-width="2.2"/>
+                    <rect x="33" y="96" width="24" height="17" rx="8" transform="rotate(52 45 104)" fill="url(#bodyWhite_${uid})" stroke="#16355C" stroke-width="2.2"/>
+                    <rect x="24" y="84" width="22" height="19" rx="7" transform="rotate(-25 35 93)" fill="#1E73D8" stroke="#16355C" stroke-width="2.2"/>
+                    <rect x="15" y="75" width="6" height="13" rx="3" transform="rotate(-35 18 81)" fill="#E6F0FA" stroke="#16355C" stroke-width="1.8"/>
+                    <rect x="22" y="68" width="6" height="14" rx="3" transform="rotate(-22 25 75)" fill="#E6F0FA" stroke="#16355C" stroke-width="1.8"/>
+                    <rect x="30" y="66" width="6" height="14" rx="3" transform="rotate(-8 33 73)" fill="#E6F0FA" stroke="#16355C" stroke-width="1.8"/>
+                    <rect x="38" y="69" width="6" height="13" rx="3" transform="rotate(8 41 75)" fill="#E6F0FA" stroke="#16355C" stroke-width="1.8"/>
+                </g>
+                <g>
+                    <ellipse cx="96" cy="208" rx="11" ry="16" transform="rotate(14 96 208)" fill="url(#bodyWhite_${uid})" stroke="#16355C" stroke-width="2.2"/>
+                    <path d="M 76 226 L 98 226 L 96 254 Q 84 260 74 252 Z" fill="url(#bodyWhite_${uid})" stroke="#16355C" stroke-width="2.2"/>
+                    <rect x="76" y="226" width="22" height="9" rx="3" fill="#1E73D8" stroke="#16355C" stroke-width="2"/>
+                    <path d="M 75 247 L 96 247 L 94 255 Q 84 260 75 253 Z" fill="#19D3FF" stroke="#16355C" stroke-width="2"/>
+                </g>
+                <g>
+                    <ellipse cx="144" cy="208" rx="11" ry="16" transform="rotate(-12 144 208)" fill="url(#bodyWhite_${uid})" stroke="#16355C" stroke-width="2.2"/>
+                    <path d="M 140 226 L 162 226 L 164 252 Q 152 260 142 254 Z" fill="url(#bodyWhite_${uid})" stroke="#16355C" stroke-width="2.2"/>
+                    <rect x="140" y="226" width="22" height="9" rx="3" fill="#1E73D8" stroke="#16355C" stroke-width="2"/>
+                    <path d="M 142 247 L 163 247 L 163 253 Q 152 260 142 255 Z" fill="#19D3FF" stroke="#16355C" stroke-width="2"/>
+                </g>
+                <rect x="82" y="130" width="76" height="72" rx="30" fill="url(#bodyWhite_${uid})" stroke="#16355C" stroke-width="2.5"/>
+                <path d="M 94 134 L 146 134 L 138 190 Q 120 198 102 190 Z" fill="#1E73D8" stroke="#16355C" stroke-width="2"/>
+                <text x="120" y="158" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="9.5" letter-spacing="0.4">BRAINBOT</text>
+                <text x="120" y="169" text-anchor="middle" fill="#D5E5F5" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="8" letter-spacing="0.6">ENGINE</text>
+                <g>
+                    <circle cx="162" cy="144" r="8.5" fill="#5C7085" stroke="#16355C" stroke-width="2.2"/>
+                    <ellipse cx="174" cy="166" rx="10" ry="17" transform="rotate(-16 174 166)" fill="url(#bodyWhite_${uid})" stroke="#16355C" stroke-width="2.2"/>
+                    <rect x="167" y="180" width="18" height="16" rx="6" fill="#1E73D8" stroke="#16355C" stroke-width="2"/>
+                </g>
+                <rect x="108" y="120" width="24" height="12" rx="4" fill="#5C7085" stroke="#16355C" stroke-width="2"/>
+                <path d="M 142 34 Q 155 15 138 9" fill="none" stroke="#16355C" stroke-width="5.5" stroke-linecap="round"/>
+                <path d="M 142 34 Q 155 15 138 9" fill="none" stroke="#EBF5FC" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="136" cy="9" r="8.5" fill="url(#cyanOrbFull_${uid})" stroke="#16355C" stroke-width="2"/>
+                <rect x="52" y="68" width="12" height="28" rx="6" fill="#DCE8F5" stroke="#16355C" stroke-width="2.4"/>
+                <rect x="176" y="68" width="12" height="28" rx="6" fill="#DCE8F5" stroke="#16355C" stroke-width="2.4"/>
+                <rect x="60" y="30" width="120" height="94" rx="34" fill="url(#bodyWhite_${uid})" stroke="#16355C" stroke-width="2.8"/>
+                <rect x="71" y="41" width="98" height="72" rx="25" fill="#0E1928" stroke="#2A4D75" stroke-width="2"/>
+                <path d="M 85 50 Q 120 44 153 51" fill="none" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="3.5" stroke-linecap="round"/>
+                <g class="animate-led-glow">
+                    <path d="M 84 82 C 87 64, 110 64, 113 82 C 106 77, 91 77, 84 82 Z" fill="url(#ledMatrixFull_${uid})"/>
+                    <path d="M 127 82 C 130 64, 153 64, 156 82 C 149 77, 134 77, 127 82 Z" fill="url(#ledMatrixFull_${uid})"/>
+                </g>
+            </svg>`;
+        }
+
+        function triggerMascotCelebration(slotId) {
+            const el = document.getElementById(slotId);
+            if (!el) return;
+            el.classList.remove('animate-bot-celebrate');
+            void el.offsetWidth;
+            el.classList.add('animate-bot-celebrate');
+        }
+
+        // =========================================================================
+        // 1. BASE DE DATOS COMPLETA DE VERBOS (56 VERBOS)
+        // =========================================================================
+        const VERB_DATABASE = [
+            { inf: "work", past: "worked", type: "regular", ruleCode: "ed", ruleName: "Regla General: Añadir -ed", ruleDesc: "Se añade -ed directamente al final del verbo sin cambiar su raíz.", ipa: "/wɜːkt/", meaning: "trabajar", example: "She worked late at the hospital yesterday.", exampleEs: "Ella trabajó hasta tarde en el hospital ayer." },
+            { inf: "play", past: "played", type: "regular", ruleCode: "ed", ruleName: "Regla General: Vocal + y → +ed", ruleDesc: "Aunque termina en -y, va precedida de una vocal (a), por lo que solo se añade -ed.", ipa: "/pleɪd/", meaning: "jugar / tocar", example: "We played soccer in the park last Saturday.", exampleEs: "Jugamos fútbol en el parque el sábado pasado." },
+            { inf: "watch", past: "watched", type: "regular", ruleCode: "ed", ruleName: "Regla General: Añadir -ed", ruleDesc: "Se añade -ed directamente al final del verbo.", ipa: "/wɒtʃt/", meaning: "mirar / ver", example: "They watched a great movie last night.", exampleEs: "Ellos vieron una gran película anoche." },
+            { inf: "clean", past: "cleaned", type: "regular", ruleCode: "ed", ruleName: "Regla General: Añadir -ed", ruleDesc: "Se añade -ed directamente al final del verbo.", ipa: "/kliːnd/", meaning: "limpiar", example: "I cleaned my bedroom on Sunday morning.", exampleEs: "Limpié mi habitación el domingo por la mañana." },
+            { inf: "visit", past: "visited", type: "regular", ruleCode: "ed", ruleName: "Regla General: Añadir -ed", ruleDesc: "Termina en consonante pero el acento recae en la primera sílaba (VI-sit), así que no se dobla la t.", ipa: "/ˈvɪzɪtɪd/", meaning: "visitar", example: "We visited our grandparents last summer.", exampleEs: "Visitamos a nuestros abuelos el verano pasado." },
+            { inf: "listen", past: "listened", type: "regular", ruleCode: "ed", ruleName: "Regla General: Añadir -ed", ruleDesc: "El acento está en la primera sílaba (LIS-ten), por lo que solo se añade -ed.", ipa: "/ˈlɪsnd/", meaning: "escuchar", example: "He listened to music during the trip.", exampleEs: "Él escuchó música durante el viaje." },
+            { inf: "walk", past: "walked", type: "regular", ruleCode: "ed", ruleName: "Regla General: Añadir -ed", ruleDesc: "Se añade -ed directamente al final del verbo.", ipa: "/wɔːkt/", meaning: "caminar", example: "She walked to school because it was sunny.", exampleEs: "Ella caminó a la escuela porque estaba soleado." },
+            { inf: "cook", past: "cooked", type: "regular", ruleCode: "ed", ruleName: "Regla General: Añadir -ed", ruleDesc: "Se añade -ed directamente al final del verbo.", ipa: "/kʊkt/", meaning: "cocinar", example: "My dad cooked delicious pasta for dinner.", exampleEs: "Mi papá cocinó una pasta deliciosa para la cena." },
+            { inf: "help", past: "helped", type: "regular", ruleCode: "ed", ruleName: "Regla General: Añadir -ed", ruleDesc: "Se añade -ed directamente al final del verbo.", ipa: "/helpt/", meaning: "ayudar", example: "The students helped the teacher organize the books.", exampleEs: "Los estudiantes ayudaron al profesor a organizar los libros." },
+            { inf: "enjoy", past: "enjoyed", type: "regular", ruleCode: "ed", ruleName: "Regla General: Vocal + y → +ed", ruleDesc: "Termina en vocal (o) + y, por lo tanto mantiene la y y agrega -ed.", ipa: "/ɪnˈdʒɔɪd/", meaning: "disfrutar", example: "Everyone enjoyed the school concert.", exampleEs: "Todos disfrutaron el concierto escolar." },
+
+            { inf: "dance", past: "danced", type: "regular", ruleCode: "d", ruleName: "Termina en -e: Añadir solo -d", ruleDesc: "Como el verbo ya termina en -e muda, únicamente agregamos -d.", ipa: "/dɑːnst/", meaning: "bailar", example: "They danced all night at the party.", exampleEs: "Ellos bailaron toda la noche en la fiesta." },
+            { inf: "live", past: "lived", type: "regular", ruleCode: "d", ruleName: "Termina en -e: Añadir solo -d", ruleDesc: "Termina en -e, por lo que solo se añade -d.", ipa: "/lɪvd/", meaning: "vivir", example: "She lived in London for three years.", exampleEs: "Ella vivió en Londres durante tres años." },
+            { inf: "like", past: "liked", type: "regular", ruleCode: "d", ruleName: "Termina en -e: Añadir solo -d", ruleDesc: "Termina en -e, por lo que solo se añade -d.", ipa: "/laɪkt/", meaning: "gustar", example: "I really liked the science experiment.", exampleEs: "Realmente me gustó el experimento de ciencias." },
+            { inf: "arrive", past: "arrived", type: "regular", ruleCode: "d", ruleName: "Termina en -e: Añadir solo -d", ruleDesc: "Termina en -e, por lo que solo se añade -d.", ipa: "/əˈraɪvd/", meaning: "llegar", example: "The train arrived ten minutes early.", exampleEs: "El tren llegó diez minutos antes." },
+            { inf: "decide", past: "decided", type: "regular", ruleCode: "d", ruleName: "Termina en -e: Añadir solo -d", ruleDesc: "Termina en -e, por lo que solo se añade -d.", ipa: "/dɪˈsaɪdɪd/", meaning: "decidir", example: "We decided to study together for the exam.", exampleEs: "Decidimos estudiar juntos para el examen." },
+            { inf: "use", past: "used", type: "regular", ruleCode: "d", ruleName: "Termina en -e: Añadir solo -d", ruleDesc: "Termina en -e, por lo que solo se añade -d.", ipa: "/juːzd/", meaning: "usar", example: "He used a dictionary to translate the text.", exampleEs: "Él usó un diccionario para traducir el texto." },
+
+            { inf: "study", past: "studied", type: "regular", ruleCode: "ied", ruleName: "Consonante + y → Cambiar y por -ied", ruleDesc: "Termina en consonante (d) + y. Se reemplaza la 'y' por 'i' y se añade -ed.", ipa: "/ˈstʌdid/", meaning: "estudiar", example: "Maria studied hard for her English test.", exampleEs: "María estudió mucho para su examen de inglés." },
+            { inf: "try", past: "tried", type: "regular", ruleCode: "ied", ruleName: "Consonante + y → Cambiar y por -ied", ruleDesc: "Termina en consonante (r) + y. Se cambia la 'y' por 'i' y se añade -ed.", ipa: "/traɪd/", meaning: "intentar / probar", example: "He tried to solve the math puzzle.", exampleEs: "Él intentó resolver el acertijo matemático." },
+            { inf: "cry", past: "cried", type: "regular", ruleCode: "ied", ruleName: "Consonante + y → Cambiar y por -ied", ruleDesc: "Termina en consonante (r) + y. Se cambia la 'y' por 'i' y se añade -ed.", ipa: "/kraɪd/", meaning: "llorar", example: "The baby cried because he was hungry.", exampleEs: "El bebé lloró porque tenía hambre." },
+            { inf: "carry", past: "carried", type: "regular", ruleCode: "ied", ruleName: "Consonante + y → Cambiar y por -ied", ruleDesc: "Termina en consonante (r) + y. Se cambia la 'y' por 'i' y se añade -ed.", ipa: "/ˈkærid/", meaning: "cargar / llevar", example: "She carried a heavy backpack to class.", exampleEs: "Ella cargó una mochila pesada a clase." },
+            { inf: "copy", past: "copied", type: "regular", ruleCode: "ied", ruleName: "Consonante + y → Cambiar y por -ied", ruleDesc: "Termina en consonante (p) + y. Se cambia la 'y' por 'i' y se añade -ed.", ipa: "/ˈkɒpid/", meaning: "copiar", example: "The students copied the notes from the board.", exampleEs: "Los estudiantes copiaron los apuntes de la pizarra." },
+            { inf: "worry", past: "worried", type: "regular", ruleCode: "ied", ruleName: "Consonante + y → Cambiar y por -ied", ruleDesc: "Termina en consonante (r) + y. Se cambia la 'y' por 'i' y se añade -ed.", ipa: "/ˈwʌrid/", meaning: "preocuparse", example: "They worried about the weather before the trip.", exampleEs: "Se preocuparon por el clima antes del viaje." },
+
+            { inf: "stop", past: "stopped", type: "regular", ruleCode: "cvc", ruleName: "CVC: Doblar última consonante + -ed", ruleDesc: "Verbo de una sílaba terminado en Consonante-Vocal-Consonante (t-o-p). Se duplica la 'p' y se añade -ed.", ipa: "/stɒpt/", meaning: "detener(se) / parar", example: "The bus stopped right in front of the school.", exampleEs: "El autobús se detuvo justo frente a la escuela." },
+            { inf: "plan", past: "planned", type: "regular", ruleCode: "cvc", ruleName: "CVC: Doblar última consonante + -ed", ruleDesc: "Termina en Consonante-Vocal-Consonante (l-a-n). Se duplica la 'n' y se añade -ed.", ipa: "/plænd/", meaning: "planear", example: "We planned a surprise party for our teacher.", exampleEs: "Planeamos una fiesta sorpresa para nuestro profesor." },
+            { inf: "drop", past: "dropped", type: "regular", ruleCode: "cvc", ruleName: "CVC: Doblar última consonante + -ed", ruleDesc: "Termina en Consonante-Vocal-Consonante (r-o-p). Se duplica la 'p' y se añade -ed.", ipa: "/drɒpt/", meaning: "dejar caer", example: "Oops! I dropped my pencil on the floor.", exampleEs: "¡Ups! Dejé caer mi lápiz al suelo." },
+            { inf: "clap", past: "clapped", type: "regular", ruleCode: "cvc", ruleName: "CVC: Doblar última consonante + -ed", ruleDesc: "Termina en Consonante-Vocal-Consonante (l-a-p). Se duplica la 'p' y se añade -ed.", ipa: "/klæpt/", meaning: "aplaudir", example: "The audience clapped loudly after the play.", exampleEs: "El público aplaudió fuerte después de la obra." },
+            { inf: "chat", past: "chatted", type: "regular", ruleCode: "cvc", ruleName: "CVC: Doblar última consonante + -ed", ruleDesc: "Termina en Consonante-Vocal-Consonante (h-a-t). Se duplica la 't' y se añade -ed.", ipa: "/ˈtʃætɪd/", meaning: "charlar / chatear", example: "We chatted online for two hours yesterday.", exampleEs: "Chateamos en línea durante dos horas ayer." },
+            { inf: "prefer", past: "preferred", type: "regular", ruleCode: "cvc", ruleName: "CVC Acentuada: Doblar consonante + -ed", ruleDesc: "El acento cae en la última sílaba (pre-FER) terminada en CVC, por lo que se duplica la 'r'.", ipa: "/prɪˈfɜːd/", meaning: "preferir", example: "She preferred tea instead of coffee.", exampleEs: "Ella prefirió té en lugar de café." },
+
+            { inf: "go", past: "went", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio total)", ruleDesc: "No sigue la regla de -ed. Su forma en pasado cambia completamente a 'went'.", ipa: "/went/", meaning: "ir", example: "We went to the science museum last Friday.", exampleEs: "Fuimos al museo de ciencias el viernes pasado." },
+            { inf: "eat", past: "ate", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio de vocales)", ruleDesc: "Verbo irregular: cambia su estructura interna a 'ate'.", ipa: "/eɪt/ o /et/", meaning: "comer", example: "He ate two slices of pizza for lunch.", exampleEs: "Él comió dos porciones de pizza en el almuerzo." },
+            { inf: "see", past: "saw", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio de raíz)", ruleDesc: "Verbo irregular: su pasado simple es 'saw'.", ipa: "/sɔː/", meaning: "ver", example: "I saw a rainbow after the rain yesterday.", exampleEs: "Vi un arcoíris después de la lluvia ayer." },
+            { inf: "have", past: "had", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio de terminación)", ruleDesc: "Verbo irregular muy frecuente: cambia 've' por 'd' → 'had'.", ipa: "/hæd/", meaning: "tener", example: "We had an amazing time at the beach.", exampleEs: "Pasamos un tiempo increíble en la playa." },
+            { inf: "do", past: "did", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Verbo y auxiliar)", ruleDesc: "Verbo irregular clave: su pasado es 'did'.", ipa: "/dɪd/", meaning: "hacer", example: "She did all her homework before dinner.", exampleEs: "Ella hizo toda su tarea antes de la cena." },
+            { inf: "make", past: "made", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio de consonante)", ruleDesc: "Verbo irregular: cambia 'k' por 'd' → 'made'.", ipa: "/meɪd/", meaning: "hacer / fabricar", example: "My mom made a chocolate cake for my birthday.", exampleEs: "Mi mamá hizo un pastel de chocolate para mi cumpleaños." },
+            { inf: "take", past: "took", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio de vocal)", ruleDesc: "Verbo irregular: la 'a' cambia a 'oo' → 'took'.", ipa: "/tʊk/", meaning: "tomar / llevar", example: "He took many photos during the school trip.", exampleEs: "Él tomó muchas fotos durante el viaje escolar." },
+            { inf: "come", past: "came", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio de vocal)", ruleDesc: "Verbo irregular: cambia 'o' por 'a' → 'came'.", ipa: "/keɪm/", meaning: "venir", example: "All my friends came to my house yesterday.", exampleEs: "Todos mis amigos vinieron a mi casa ayer." },
+            { inf: "write", past: "wrote", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio de vocal)", ruleDesc: "Verbo irregular: cambia 'i' por 'o' → 'wrote'.", ipa: "/rəʊt/", meaning: "escribir", example: "Gabriel Garcia Marquez wrote famous novels.", exampleEs: "Gabriel García Márquez escribió novelas famosas." },
+            { inf: "read", past: "read", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Misma escritura, distinta voz)", ruleDesc: "Se escribe igual que en infinitivo, pero en pasado se pronuncia como el color rojo (/red/).", ipa: "/red/", meaning: "leer", example: "I read an interesting article yesterday.", exampleEs: "Leí un artículo interesante ayer." },
+            { inf: "buy", past: "bought", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Terminación -ought)", ruleDesc: "Verbo irregular: su pasado simple es 'bought'.", ipa: "/bɔːt/", meaning: "comprar", example: "She bought a new notebook for English class.", exampleEs: "Ella compró un cuaderno nuevo para la clase de inglés." },
+            { inf: "drink", past: "drank", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio i → a)", ruleDesc: "Verbo irregular: cambia la 'i' por 'a' → 'drank'.", ipa: "/dræŋk/", meaning: "beber", example: "He drank a glass of cold orange juice.", exampleEs: "Él bebió un vaso de jugo de naranja frío." },
+            { inf: "speak", past: "spoke", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio de raíz)", ruleDesc: "Verbo irregular: su pasado simple es 'spoke'.", ipa: "/spəʊk/", meaning: "hablar", example: "The teacher spoke clearly during the presentation.", exampleEs: "El profesor habló con claridad durante la presentación." },
+            { inf: "get", past: "got", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio e → o)", ruleDesc: "Verbo irregular: cambia 'e' por 'o' → 'got'.", ipa: "/ɡɒt/", meaning: "obtener / conseguir", example: "She got a ten on her history exam.", exampleEs: "Ella sacó un diez en su examen de historia." },
+            { inf: "give", past: "gave", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio i → a)", ruleDesc: "Verbo irregular: cambia 'i' por 'a' → 'gave'.", ipa: "/ɡeɪv/", meaning: "dar", example: "My parents gave me a bicycle for Christmas.", exampleEs: "Mis padres me dieron una bicicleta en Navidad." },
+            { inf: "find", past: "found", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio i → ou)", ruleDesc: "Verbo irregular: cambia 'i' por 'ou' → 'found'.", ipa: "/faʊnd/", meaning: "encontrar", example: "I found my lost keys under the sofa.", exampleEs: "Encontré mis llaves perdidas debajo del sofá." },
+            { inf: "know", past: "knew", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio ow → ew)", ruleDesc: "Verbo irregular: cambia 'ow' por 'ew' → 'knew'.", ipa: "/njuː/", meaning: "saber / conocer", example: "She knew all the answers in the quiz.", exampleEs: "Ella sabía todas las respuestas en el cuestionario." },
+            { inf: "think", past: "thought", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Terminación -ought)", ruleDesc: "Verbo irregular: su pasado simple es 'thought'.", ipa: "/θɔːt/", meaning: "pensar", example: "I thought the movie was super exciting.", exampleEs: "Pensé que la película fue súper emocionante." },
+            { inf: "tell", past: "told", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio de raíz)", ruleDesc: "Verbo irregular: su pasado simple es 'told'.", ipa: "/təʊld/", meaning: "decir / contar", example: "Grandpa told us a funny story.", exampleEs: "El abuelo nos contó una historia graciosa." },
+            { inf: "say", past: "said", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio ay → aid)", ruleDesc: "Verbo irregular: se escribe 'said' y se pronuncia /sed/.", ipa: "/sed/", meaning: "decir", example: "He said hello to everyone in the room.", exampleEs: "Él dijo hola a todos en el salón." },
+            { inf: "run", past: "ran", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio u → a)", ruleDesc: "Verbo irregular: cambia 'u' por 'a' → 'ran'.", ipa: "/ræn/", meaning: "correr", example: "The athletes ran five kilometers this morning.", exampleEs: "Los atletas corrieron cinco kilómetros esta mañana." },
+            { inf: "swim", past: "swam", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio i → a)", ruleDesc: "Verbo irregular: cambia 'i' por 'a' → 'swam'.", ipa: "/swæm/", meaning: "nadar", example: "We swam in the pool all afternoon.", exampleEs: "Nadamos en la piscina toda la tarde." },
+            { inf: "sleep", past: "slept", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Acortamiento + t)", ruleDesc: "Verbo irregular: pierde una 'e' y termina en 't' → 'slept'.", ipa: "/slept/", meaning: "dormir", example: "I slept for nine hours last night.", exampleEs: "Dormí durante nueve horas anoche." },
+            { inf: "meet", past: "met", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Acortamiento ee → e)", ruleDesc: "Verbo irregular: pierde una 'e' → 'met'.", ipa: "/met/", meaning: "conocer / reunirse", example: "We met at the library after school.", exampleEs: "Nos reunimos en la biblioteca después de clases." },
+            { inf: "win", past: "won", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio i → o)", ruleDesc: "Verbo irregular: cambia 'i' por 'o' → 'won'.", ipa: "/wʌn/", meaning: "ganar", example: "Our school team won the championship!", exampleEs: "¡Nuestro equipo escolar ganó el campeonato!" },
+            { inf: "lose", past: "lost", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Cambio a -st)", ruleDesc: "Verbo irregular: su pasado simple es 'lost'.", ipa: "/lɒst/", meaning: "perder", example: "He lost his umbrella on the bus.", exampleEs: "Él perdió su paraguas en el autobús." },
+            { inf: "teach", past: "taught", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Terminación -aught)", ruleDesc: "Verbo irregular: su pasado simple es 'taught'.", ipa: "/tɔːt/", meaning: "enseñar", example: "Ms. Lopez taught us the past simple tense.", exampleEs: "La profesora López nos enseñó el tiempo pasado simple." },
+            { inf: "be", past: "was / were", type: "irregular", ruleCode: "irr", ruleName: "Verbo Irregular (Dos formas)", ruleDesc: "El verbo 'to be' tiene dos formas en pasado: 'was' (I, he, she, it) y 'were' (you, we, they).", ipa: "/wɒz/ - /wɜː/", meaning: "ser / estar", example: "They were very happy with their results.", exampleEs: "Ellos estuvieron muy felices con sus resultados." }
+        ];
+
+        // =========================================================================
+        // 2. MOTOR MORFOLÓGICO HEURÍSTICO ("BRAINBOT ENGINE")
+        // =========================================================================
+        function analyzeVerbWithAI(rawInput) {
+            const clean = rawInput.trim().toLowerCase().replace(/^to\s+/, '');
+            if (!clean || !/^[a-z]+$/.test(clean)) return null;
+
+            const exactInf = VERB_DATABASE.find(v => v.inf === clean);
+            if (exactInf) return { ...exactInf, isGenerated: false };
+
+            const exactPast = VERB_DATABASE.find(v => v.past.split('/').map(s => s.trim()).includes(clean));
+            if (exactPast) return { ...exactPast, isGenerated: false, searchedAsPast: true };
+
+            let past = "";
+            let ruleCode = "ed";
+            let ruleName = "Regla General: Añadir -ed (BRAINBOT ENGINE)";
+            let ruleDesc = "Al ser un verbo regular estándar, se añade -ed al final de su forma base.";
+            let ipa = `/${clean}d/`;
+
+            const vowels = ['a', 'e', 'i', 'o', 'u'];
+            const len = clean.length;
+            const lastChar = clean[len - 1];
+            const secondLast = len >= 2 ? clean[len - 2] : '';
+            const thirdLast = len >= 3 ? clean[len - 3] : '';
+
+            if (lastChar === 'e') {
+                past = clean + 'd';
+                ruleCode = "d";
+                ruleName = "Termina en -e: Añadir solo -d (BRAINBOT ENGINE)";
+                ruleDesc = `El verbo "${clean}" ya termina en la vocal -e, por lo que solo se añade -d.`;
+                ipa = `/${clean}d/`;
+            } else if (lastChar === 'y' && len >= 2 && !vowels.includes(secondLast)) {
+                past = clean.slice(0, -1) + 'ied';
+                ruleCode = "ied";
+                ruleName = "Consonante + y → Cambiar y por -ied (BRAINBOT ENGINE)";
+                ruleDesc = `Termina en consonante (${secondLast}) + y. Se sustituye la 'y' por 'i' y se añade -ed.`;
+                ipa = `/${clean.slice(0, -1)}ɪd/`;
+            } else if (
+                len >= 3 &&
+                len <= 5 &&
+                !vowels.includes(lastChar) &&
+                !['w', 'x', 'y'].includes(lastChar) &&
+                vowels.includes(secondLast) &&
+                !vowels.includes(thirdLast)
+            ) {
+                past = clean + lastChar + 'ed';
+                ruleCode = "cvc";
+                ruleName = "Patrón CVC: Doblar consonante + -ed (BRAINBOT ENGINE)";
+                ruleDesc = `Termina en Consonante-Vocal-Consonante (${thirdLast}-${secondLast}-${lastChar}). Se duplica la '${lastChar}' final y se añade -ed.`;
+                ipa = `/${clean}${lastChar}t/`;
+            } else {
+                past = clean + 'ed';
+                if (['t', 'd'].includes(lastChar)) {
+                    ipa = `/${clean}ɪd/`;
+                } else if (['p', 'k', 'f', 's', 'x'].includes(lastChar)) {
+                    ipa = `/${clean}t/`;
+                }
+            }
+
+            return {
+                inf: clean,
+                past: past,
+                type: "regular",
+                ruleCode: ruleCode,
+                ruleName: ruleName,
+                ruleDesc: ruleDesc,
+                ipa: ipa,
+                meaning: "verbo regular analizado",
+                example: `Yesterday, the students ${past} in class.`,
+                exampleEs: `Ayer, los estudiantes usaron el verbo "${past}" en clase.`,
+                isGenerated: true
+            };
+        }
+
+        // =========================================================================
+        // 3. SÍNTESIS DE VOZ CON RESPALDO DE AUDIO EN LA NUBE PARA MÓVILES
+        // =========================================================================
+        let fallbackAudioPlayer = new Audio();
+
+        function playCloudTTSFallback(cleanSpeech, accent) {
+            try {
+                fallbackAudioPlayer.pause();
+                const langCode = accent === 'en-GB' ? 'en-GB' : 'en-US';
+                const encoded = encodeURIComponent(cleanSpeech);
+                fallbackAudioPlayer.src = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encoded}&tl=${langCode}&client=tw-ob`;
+                fallbackAudioPlayer.playbackRate = parseFloat(document.getElementById('voiceSpeed')?.value || '0.95');
+                const playPromise = fallbackAudioPlayer.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(() => {
+                        playSynthTone('correct');
+                        showToast(`Pronunciación: "${cleanSpeech}" (Activa el volumen multimedia)`);
+                    });
+                }
+            } catch (err) {
+                playSynthTone('correct');
+                showToast(`Pronunciación: "${cleanSpeech}"`);
+            }
+        }
+
+        function speakText(text, btnElement) {
+            if (btnElement) {
+                btnElement.classList.add('ring-4', 'ring-[#19D3FF]', 'scale-105');
+                setTimeout(() => btnElement.classList.remove('ring-4', 'ring-[#19D3FF]', 'scale-105'), 900);
+            }
+
+            const cleanSpeech = text.replace('/', ' or ').trim();
+            const accent = document.getElementById('voiceAccent')?.value || 'en-US';
+            const rate = parseFloat(document.getElementById('voiceSpeed')?.value || '0.95');
+
+            if ('speechSynthesis' in window) {
+                try {
+                    window.speechSynthesis.cancel();
+                    const voices = window.speechSynthesis.getVoices();
+                    const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+
+                    // En muchos celulares WebView/APK getVoices() viene vacío o falla; usamos respaldo directo
+                    if (enVoices.length > 0) {
+                        const utterance = new SpeechSynthesisUtterance(cleanSpeech);
+                        utterance.lang = accent;
+                        utterance.rate = rate;
+                        utterance.pitch = 1.0;
+
+                        const preferredVoice = enVoices.find(v => v.lang === accent) || enVoices[0];
+                        if (preferredVoice) utterance.voice = preferredVoice;
+
+                        let started = false;
+                        utterance.onstart = () => { started = true; };
+                        utterance.onerror = () => { playCloudTTSFallback(cleanSpeech, accent); };
+
+                        window.speechSynthesis.speak(utterance);
+
+                        // Si tras 450ms el motor móvil no arrancó, disparar audio de respaldo
+                        setTimeout(() => {
+                            if (!started && !window.speechSynthesis.speaking) {
+                                playCloudTTSFallback(cleanSpeech, accent);
+                            }
+                        }, 450);
+                        return;
+                    }
+                } catch (e) {}
+            }
+
+            playCloudTTSFallback(cleanSpeech, accent);
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        // =========================================================================
+        // 4. NAVEGACIÓN ENTRE PESTAÑAS
+        // =========================================================================
+        function switchTab(tabId) {
+            document.querySelectorAll('.app-section').forEach(sec => sec.classList.add('hidden'));
+            const targetSec = document.getElementById(`section-${tabId}`);
+            if (targetSec) targetSec.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                btn.classList.remove('bg-[#1E73D8]', 'text-white', 'shadow-md', 'shadow-[#1E73D8]/25');
+                btn.classList.add('text-[#5C7085]', 'hover:bg-[#F2F8FD]', 'hover:text-[#0E1928]');
+            });
+            const activeDesk = document.getElementById(`tab-${tabId}`);
+            if (activeDesk) {
+                activeDesk.classList.remove('text-[#5C7085]', 'hover:bg-[#F2F8FD]', 'hover:text-[#0E1928]');
+                activeDesk.classList.add('bg-[#1E73D8]', 'text-white', 'shadow-md', 'shadow-[#1E73D8]/25');
+            }
+
+            ['dictionary', 'explore', 'quiz', 'exercises', 'game'].forEach(id => {
+                const mobBtn = document.getElementById(`mob-tab-${id}`);
+                if (mobBtn) {
+                    if (id === tabId) {
+                        mobBtn.className = "w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-display font-bold text-base bg-[#1E73D8] text-white";
+                    } else {
+                        mobBtn.className = "w-full flex items-center gap-3 px-4 py-3.5 rounded-xl font-display font-bold text-base text-[#0E1928] hover:bg-[#F2F8FD]";
+                    }
+                }
+            });
+
+            if (tabId !== 'game' && gameTimerInterval) {
+                clearInterval(gameTimerInterval);
+            }
+
+            refreshIcons();
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+        document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobileMenu);
+
+        // =========================================================================
+        // 5. SECCIÓN 1: DICCIONARIO IA BRAINBOT ENGINE
+        // =========================================================================
+        let currentDictFilter = 'all';
+
+        function renderDictionaryResult(verbObj) {
+            const container = document.getElementById('dictionaryResultCard');
+            if (!verbObj) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-[#5C7085]">
+                        <p class="text-lg font-semibold">Por favor escribe un verbo válido en inglés (solo letras).</p>
+                    </div>`;
+                return;
+            }
+
+            const isIrregular = verbObj.type === 'irregular';
+            const badgeBg = isIrregular
+                ? 'bg-[#0E1928] text-[#38E4FF] border-[#1E73D8]'
+                : 'bg-[#EBF5FC] text-[#1E73D8] border-[#B8D4EE]';
+            const badgeText = isIrregular ? '⚡ Verbo Irregular' : '✅ Verbo Regular';
+            const aiTag = verbObj.isGenerated
+                ? `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-[#19D3FF]/20 text-[#0E1928] border border-[#19D3FF]"><i data-lucide="cpu" class="w-3.5 h-3.5 text-[#1E73D8]"></i> Analizado por BRAINBOT ENGINE</span>`
+                : `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-bold bg-[#F2F8FD] text-[#5C7085] border border-[#D5E5F5]"><i data-lucide="database" class="w-3.5 h-3.5 text-[#1E73D8]"></i> Diccionario Verificado</span>`;
+
+            const pastAlert = verbObj.searchedAsPast
+                ? `<div class="mb-4 px-4 py-2.5 rounded-xl bg-[#EBF5FC] border border-[#D5E5F5] text-[#0E1928] text-sm font-semibold flex items-center gap-2">
+                    <i data-lucide="info" class="w-4 h-4 text-[#1E73D8] shrink-0"></i> Buscaste la forma en pasado <strong>"${verbObj.past}"</strong>. Su infinitivo es <strong>"${verbObj.inf}"</strong>.
+                   </div>`
+                : '';
+
+            const safePast = verbObj.past.replace(/'/g, "\\'");
+            const safeExample = verbObj.example.replace(/'/g, "\\'");
+
+            container.innerHTML = `
+                ${pastAlert}
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-[#EBF5FC]">
+                    <div class="space-y-3">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span class="px-4 py-1.5 rounded-full text-sm font-extrabold border ${badgeBg}">${badgeText}</span>
+                            ${aiTag}
+                            <span class="text-sm font-bold text-[#5C7085] bg-[#F2F8FD] border border-[#D5E5F5] px-3 py-1.5 rounded-full">Significado: <strong class="text-[#0E1928]">${verbObj.meaning}</strong></span>
+                        </div>
+
+                        <div class="flex flex-wrap items-baseline gap-3 sm:gap-5 pt-2">
+                            <div>
+                                <span class="block text-xs font-bold uppercase tracking-wider text-[#8FA4B8] mb-1">Infinitivo</span>
+                                <span class="font-display font-extrabold text-3xl sm:text-5xl text-[#0E1928]">${verbObj.inf}</span>
+                            </div>
+                            <i data-lucide="arrow-right" class="w-7 h-7 sm:w-9 sm:h-9 text-[#19D3FF] self-center"></i>
+                            <div>
+                                <span class="block text-xs font-bold uppercase tracking-wider text-[#1E73D8] mb-1">Pasado Simple</span>
+                                <span class="font-display font-extrabold text-4xl sm:text-6xl text-[#1E73D8] tracking-tight">${verbObj.past}</span>
+                            </div>
+                            <div class="bg-[#0E1928] px-4 py-2 rounded-2xl border border-[#1E73D8]/50 self-center">
+                                <span class="block text-[10px] font-bold uppercase text-sky-300">Pronunciación</span>
+                                <span class="font-mono font-bold text-lg sm:text-2xl text-[#38E4FF]">${verbObj.ipa}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+                        <button onclick="speakText('${safePast}', this)" class="px-6 py-4 rounded-2xl bg-[#1E73D8] hover:bg-[#1557A8] active:scale-95 text-white font-display font-extrabold text-lg flex items-center justify-center gap-3 shadow-lg shadow-[#1E73D8]/25 transition">
+                            <i data-lucide="volume-2" class="w-6 h-6 text-[#38E4FF]"></i>
+                            <span>Escuchar Verbo</span>
+                        </button>
+                        <button onclick="speakText('${safeExample}', this)" class="px-6 py-3.5 rounded-2xl bg-[#F2F8FD] hover:bg-[#EBF5FC] border border-[#D5E5F5] active:scale-95 text-[#0E1928] font-display font-bold text-base flex items-center justify-center gap-2.5 transition">
+                            <i data-lucide="message-circle" class="w-5 h-5 text-[#1E73D8]"></i>
+                            <span>Escuchar Ejemplo</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-6">
+                    <div class="bg-[#F2F8FD] rounded-2xl p-5 border border-[#D5E5F5]">
+                        <div class="flex items-center gap-2 text-[#1E73D8] font-display font-bold text-base mb-2">
+                            <i data-lucide="book-marked" class="w-5 h-5"></i>
+                            <span>${verbObj.ruleName}</span>
+                        </div>
+                        <p class="text-[#5C7085] text-base leading-relaxed">${verbObj.ruleDesc}</p>
+                    </div>
+
+                    <div class="bg-[#0E1928] text-white rounded-2xl p-5 border border-[#1E73D8]/40 flex flex-col justify-between">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-[#38E4FF] block mb-1.5">Ejemplo en Pasado Simple</span>
+                            <p class="font-display font-bold text-lg sm:text-xl text-white mb-1">"${verbObj.example}"</p>
+                            <p class="text-sm text-sky-200 italic">${verbObj.exampleEs}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            refreshIcons();
+        }
+
+        function renderPreloadedVerbsList() {
+            const grid = document.getElementById('preloadedVerbsGrid');
+            const filtered = VERB_DATABASE.filter(v => currentDictFilter === 'all' || v.type === currentDictFilter);
+            document.getElementById('dictCountBadge').textContent = filtered.length;
+
+            grid.innerHTML = filtered.map(v => {
+                const dotColor = v.type === 'regular' ? 'bg-[#1E73D8]' : 'bg-[#19D3FF]';
+                return `
+                    <button onclick="selectPreloadedVerb('${v.inf}')" class="group text-left p-3.5 rounded-2xl bg-[#F2F8FD] hover:bg-[#1E73D8] border border-[#D5E5F5] hover:border-[#1E73D8] transition-all">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-display font-bold text-base text-[#0E1928] group-hover:text-white">${v.inf}</span>
+                            <span class="w-2.5 h-2.5 rounded-full ${dotColor} group-hover:bg-white"></span>
+                        </div>
+                        <span class="block text-sm font-semibold text-[#1E73D8] group-hover:text-[#38E4FF]">${v.past}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function filterDictList(filter) {
+            currentDictFilter = filter;
+            document.querySelectorAll('.dict-filter-btn').forEach(btn => {
+                btn.className = "dict-filter-btn px-4 py-2.5 rounded-xl font-bold text-sm bg-[#F2F8FD] text-[#0E1928] border border-[#D5E5F5] hover:bg-[#EBF5FC] transition";
+            });
+            document.getElementById(`dict-filter-${filter}`).className = "dict-filter-btn px-4 py-2.5 rounded-xl font-bold text-sm bg-[#0E1928] text-white transition";
+            renderPreloadedVerbsList();
+        }
+
+        function selectPreloadedVerb(inf) {
+            const input = document.getElementById('verbSearchInput');
+            input.value = inf;
+            document.getElementById('clearSearchBtn').classList.remove('hidden');
+            document.getElementById('autocompleteDropdown').classList.add('hidden');
+            const result = analyzeVerbWithAI(inf);
+            renderDictionaryResult(result);
+            triggerMascotCelebration('heroMascotSlot');
+            document.getElementById('dictionaryResultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        const searchInput = document.getElementById('verbSearchInput');
+        const dropdown = document.getElementById('autocompleteDropdown');
+
+        searchInput.addEventListener('input', (e) => {
+            const val = e.target.value.trim().toLowerCase();
+            const clearBtn = document.getElementById('clearSearchBtn');
+            
+            if (val.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+                dropdown.classList.add('hidden');
+                return;
+            }
+
+            const matches = VERB_DATABASE.filter(v => 
+                v.inf.startsWith(val) || v.past.startsWith(val) || v.meaning.toLowerCase().includes(val)
+            ).slice(0, 6);
+
+            let html = matches.map(m => `
+                <button onclick="selectPreloadedVerb('${m.inf}')" class="w-full px-5 py-3.5 text-left hover:bg-[#F2F8FD] flex items-center justify-between transition">
+                    <div>
+                        <span class="font-display font-bold text-lg text-[#0E1928]">${m.inf}</span>
+                        <span class="text-[#8FA4B8] mx-2">→</span>
+                        <span class="font-display font-bold text-lg text-[#1E73D8]">${m.past}</span>
+                        <span class="text-xs text-[#5C7085] ml-2">(${m.meaning})</span>
+                    </div>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${m.type === 'regular' ? 'bg-[#EBF5FC] text-[#1E73D8]' : 'bg-[#0E1928] text-[#38E4FF]'}">
+                        ${m.type === 'regular' ? 'Regular' : 'Irregular'}
+                    </span>
+                </button>
+            `).join('');
+
+            if (!matches.some(m => m.inf === val) && /^[a-z]+$/.test(val)) {
+                html += `
+                    <button onclick="handleSearchSubmit()" class="w-full px-5 py-3.5 text-left bg-[#EBF5FC] hover:bg-[#D5E5F5]/60 flex items-center justify-between transition">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="cpu" class="w-4 h-4 text-[#1E73D8]"></i>
+                            <span class="font-bold text-[#0E1928]">Analizar "${val}" con BRAINBOT ENGINE</span>
+                        </div>
+                        <span class="text-xs font-extrabold text-[#1E73D8]">Aplicar reglas -ed →</span>
+                    </button>
+                `;
+            }
+
+            if (html) {
+                dropdown.innerHTML = html;
+                dropdown.classList.remove('hidden');
+                refreshIcons();
+            } else {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleSearchSubmit();
+        });
+
+        function handleSearchSubmit() {
+            const val = searchInput.value.trim();
+            dropdown.classList.add('hidden');
+            if (!val) return;
+            const res = analyzeVerbWithAI(val);
+            renderDictionaryResult(res);
+            triggerMascotCelebration('heroMascotSlot');
+        }
+
+        function clearSearch() {
+            searchInput.value = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            dropdown.classList.add('hidden');
+            searchInput.focus();
+        }
+
+        // =========================================================================
+        // 6. SECCIÓN 2: EXPLORACIÓN DE VERBOS
+        // =========================================================================
+        let exploreFilter = 'all';
+        let exploreMode = 'grid';
+        let flashcardList = [...VERB_DATABASE];
+        let currentFlashcardIndex = 0;
+        let isFlashcardFlipped = false;
+
+        function getFilteredExploreVerbs() {
+            return VERB_DATABASE.filter(v => exploreFilter === 'all' || v.type === exploreFilter);
+        }
+
+        function setExploreFilter(filter) {
+            exploreFilter = filter;
+            document.querySelectorAll('.exp-filter-btn').forEach(btn => {
+                btn.className = "exp-filter-btn px-4 py-2 rounded-xl text-sm font-bold text-[#5C7085] hover:text-[#0E1928]";
+            });
+            document.getElementById(`exp-filter-${filter}`).className = "exp-filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-[#0E1928] shadow-sm";
+
+            flashcardList = getFilteredExploreVerbs();
+            currentFlashcardIndex = 0;
+            isFlashcardFlipped = false;
+            renderExploreGrid();
+            updateFlashcardUI();
+        }
+
+        function setExploreMode(mode) {
+            exploreMode = mode;
+            const gridBtn = document.getElementById('exp-mode-grid');
+            const fcBtn = document.getElementById('exp-mode-flashcard');
+            const gridView = document.getElementById('exploreGridView');
+            const fcView = document.getElementById('exploreFlashcardView');
+
+            if (mode === 'grid') {
+                gridBtn.className = "px-4 py-2 rounded-xl text-sm font-bold bg-[#1E73D8] text-white shadow-sm flex items-center gap-1.5";
+                fcBtn.className = "px-4 py-2 rounded-xl text-sm font-bold text-[#1E73D8] hover:bg-white/70 flex items-center gap-1.5";
+                gridView.classList.remove('hidden');
+                fcView.classList.add('hidden');
+            } else {
+                fcBtn.className = "px-4 py-2 rounded-xl text-sm font-bold bg-[#1E73D8] text-white shadow-sm flex items-center gap-1.5";
+                gridBtn.className = "px-4 py-2 rounded-xl text-sm font-bold text-[#1E73D8] hover:bg-white/70 flex items-center gap-1.5";
+                gridView.classList.add('hidden');
+                fcView.classList.remove('hidden');
+                updateFlashcardUI();
+            }
+        }
+
+        function renderExploreGrid() {
+            const container = document.getElementById('exploreGridView');
+            const verbs = getFilteredExploreVerbs();
+
+            container.innerHTML = verbs.map((v, idx) => {
+                const badgeClass = v.type === 'regular'
+                    ? 'bg-[#EBF5FC] text-[#1E73D8]'
+                    : 'bg-[#0E1928] text-[#38E4FF]';
+                const safePast = v.past.replace(/'/g, "\\'");
+                const safeExample = v.example.replace(/'/g, "\\'");
+                return `
+                    <div onclick="toggleExploreCard(${idx})" class="bg-white rounded-3xl p-6 border-2 border-[#D5E5F5] hover:border-[#1E73D8] shadow-sm cursor-pointer transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase ${badgeClass}">${v.type === 'regular' ? 'Regular' : 'Irregular'}</span>
+                                <span class="text-xs font-semibold text-[#8FA4B8]">Toca para revelar</span>
+                            </div>
+                            <div class="flex items-baseline justify-between">
+                                <div>
+                                    <h3 class="font-display font-extrabold text-3xl text-[#0E1928]">${v.inf}</h3>
+                                    <p class="text-sm text-[#5C7085] font-medium">(${v.meaning})</p>
+                                </div>
+                                <div id="exp-card-past-${idx}" class="hidden text-right">
+                                    <span class="block font-display font-extrabold text-3xl text-[#1E73D8]">${v.past}</span>
+                                    <span class="font-mono text-xs text-[#5C7085]">${v.ipa}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="exp-card-details-${idx}" class="hidden mt-5 pt-4 border-t border-[#EBF5FC] space-y-3" onclick="event.stopPropagation()">
+                            <p class="text-xs font-bold text-[#1E73D8] bg-[#F2F8FD] border border-[#D5E5F5] px-3 py-1.5 rounded-lg">${v.ruleName}</p>
+                            <div class="bg-[#0E1928] text-white p-3.5 rounded-xl">
+                                <p class="text-sm font-bold text-white">"${v.example}"</p>
+                                <p class="text-xs text-sky-200 mt-0.5">${v.exampleEs}</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="speakText('${safePast}', this)" class="flex-1 py-2.5 px-3 rounded-xl bg-[#1E73D8] hover:bg-[#1557A8] text-white font-bold text-sm flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="volume-2" class="w-4 h-4 text-[#38E4FF]"></i> Verbo
+                                </button>
+                                <button onclick="speakText('${safeExample}', this)" class="flex-1 py-2.5 px-3 rounded-xl bg-[#F2F8FD] hover:bg-[#EBF5FC] border border-[#D5E5F5] text-[#0E1928] font-bold text-sm flex items-center justify-center gap-1.5 transition">
+                                    <i data-lucide="message-square" class="w-4 h-4 text-[#1E73D8]"></i> Ejemplo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            refreshIcons();
+        }
+
+        function toggleExploreCard(idx) {
+            const pastEl = document.getElementById(`exp-card-past-${idx}`);
+            const detailsEl = document.getElementById(`exp-card-details-${idx}`);
+            const isHidden = detailsEl.classList.contains('hidden');
+
+            if (isHidden) {
+                pastEl.classList.remove('hidden');
+                detailsEl.classList.remove('hidden');
+                const v = getFilteredExploreVerbs()[idx];
+                if (v) speakText(v.past);
+            } else {
+                pastEl.classList.add('hidden');
+                detailsEl.classList.add('hidden');
+            }
+        }
+
+        function updateFlashcardUI() {
+            if (flashcardList.length === 0) return;
+            const v = flashcardList[currentFlashcardIndex];
+            const inner = document.getElementById('flashcardInner');
+
+            if (isFlashcardFlipped) {
+                inner.classList.add('rotate-y-180');
+            } else {
+                inner.classList.remove('rotate-y-180');
+            }
+
+            document.getElementById('flashcardCounter').textContent = `Tarjeta ${currentFlashcardIndex + 1} de ${flashcardList.length}`;
+            
+            const badge = document.getElementById('fcFrontBadge');
+            badge.textContent = v.type === 'regular' ? 'VERBO REGULAR' : 'VERBO IRREGULAR';
+            badge.className = v.type === 'regular'
+                ? 'px-4 py-1.5 rounded-full text-sm font-extrabold uppercase tracking-wider mb-6 bg-[#EBF5FC] text-[#1E73D8]'
+                : 'px-4 py-1.5 rounded-full text-sm font-extrabold uppercase tracking-wider mb-6 bg-[#0E1928] text-[#38E4FF]';
+
+            document.getElementById('fcFrontWord').textContent = v.inf;
+            document.getElementById('fcFrontMeaning').textContent = `(${v.meaning})`;
+
+            document.getElementById('fcBackRule').textContent = v.ruleName;
+            document.getElementById('fcBackInf').textContent = v.inf;
+            document.getElementById('fcBackPast').textContent = v.past;
+            document.getElementById('fcBackIpa').textContent = v.ipa;
+            document.getElementById('fcBackExample').textContent = `"${v.example}"`;
+            document.getElementById('fcBackExampleEs').textContent = v.exampleEs;
+
+            document.getElementById('fcSpeakVerbBtn').onclick = () => speakText(v.past);
+            document.getElementById('fcSpeakExBtn').onclick = () => speakText(v.example);
+        }
+
+        function flipCurrentFlashcard() {
+            isFlashcardFlipped = !isFlashcardFlipped;
+            updateFlashcardUI();
+            if (isFlashcardFlipped) {
+                const v = flashcardList[currentFlashcardIndex];
+                speakText(v.past);
+            }
+        }
+
+        function nextFlashcard() {
+            isFlashcardFlipped = false;
+            currentFlashcardIndex = (currentFlashcardIndex + 1) % flashcardList.length;
+            updateFlashcardUI();
+        }
+
+        function prevFlashcard() {
+            isFlashcardFlipped = false;
+            currentFlashcardIndex = (currentFlashcardIndex - 1 + flashcardList.length) % flashcardList.length;
+            updateFlashcardUI();
+        }
+
+        function shuffleFlashcards() {
+            flashcardList.sort(() => Math.random() - 0.5);
+            currentFlashcardIndex = 0;
+            isFlashcardFlipped = false;
+            updateFlashcardUI();
+        }
+
+        // =========================================================================
+        // 7. SECCIÓN 3: CUESTIONARIO INICIAL (DIAGNÓSTICO)
+        // =========================================================================
+        const QUIZ_BANK = [
+            {
+                q: "¿Cuál es la forma correcta en pasado simple del verbo regular 'study'?",
+                options: ["studyed", "studied", "studyd", "studdied"],
+                correct: 1,
+                explanation: "'Study' termina en consonante (d) + y. La regla indica cambiar la 'y' por 'i' y añadir -ed → studied."
+            },
+            {
+                q: "Selecciona la oración escrita correctamente en pasado simple:",
+                options: ["Yesterday we goed to the cinema.", "Yesterday we go to the cinema.", "Yesterday we went to the cinema.", "Yesterday we wented to the cinema."],
+                correct: 2,
+                explanation: "'Go' es un verbo irregular y su pasado simple es 'went' (nunca 'goed')."
+            },
+            {
+                q: "¿Por qué el pasado de 'stop' se escribe 'stopped' con doble 'p'?",
+                options: ["Porque todos los verbos doblan su última letra.", "Porque termina en Consonante-Vocal-Consonante (CVC) acentuada.", "Porque es un verbo irregular.", "Porque termina en vocal."],
+                correct: 1,
+                explanation: "Los verbos cortos terminados en Consonante-Vocal-Consonante (s-t-o-p) duplican la consonante final antes de -ed."
+            },
+            {
+                q: "¿Cuál es el pasado simple del verbo 'play'?",
+                options: ["plaied", "playd", "played", "plaid"],
+                correct: 2,
+                explanation: "'Play' termina en vocal (a) + y, por lo tanto NO se cambia la 'y'; simplemente se añade -ed → played."
+            },
+            {
+                q: "Identifica el verbo IRREGULAR en la siguiente lista:",
+                options: ["work", "dance", "buy", "clean"],
+                correct: 2,
+                explanation: "'Buy' es irregular (su pasado es 'bought'). Los demás son regulares (worked, danced, cleaned)."
+            },
+            {
+                q: "Completa la oración: 'My mom ______ a delicious cake last Sunday.' (make)",
+                options: ["maked", "made", "make", "maded"],
+                correct: 1,
+                explanation: "'Make' es un verbo irregular cuya forma en pasado simple es 'made'."
+            },
+            {
+                q: "¿Qué regla se aplica para formar el pasado de 'dance' → 'danced'?",
+                options: ["Doblar la última consonante + -ed", "Cambiar la vocal por 'i' + -ed", "Como ya termina en -e, solo se añade -d", "Es un verbo irregular"],
+                correct: 2,
+                explanation: "Cuando un verbo regular ya termina en -e muda (dance, live, like), únicamente agregamos la letra -d."
+            },
+            {
+                q: "¿Cuál es el pasado simple de 'see' (ver)?",
+                options: ["seed", "saw", "seen", "sawn"],
+                correct: 1,
+                explanation: "'See' es un verbo irregular. Su pasado simple es 'saw' ('seen' es el participio pasado)."
+            },
+            {
+                q: "Elige la forma correcta para completar: 'The bus ______ in front of the school.' (stop)",
+                options: ["stoped", "stopped", "stopd", "stopied"],
+                correct: 1,
+                explanation: "Patrón CVC (t-o-p): se duplica la 'p' y se añade -ed → stopped."
+            },
+            {
+                q: "¿Cuál de estos verbos se escribe IGUAL en infinitivo y en pasado simple, pero cambia su pronunciación?",
+                options: ["write", "read", "speak", "eat"],
+                correct: 1,
+                explanation: "'Read' se escribe igual en presente (/riːd/) y en pasado (/red/, pronunciado como el color rojo)."
+            }
+        ];
+
+        let quizQuestions = [];
+        let currentQuizIdx = 0;
+        let userQuizAnswers = [];
+
+        function initQuiz() {
+            quizQuestions = [...QUIZ_BANK];
+            currentQuizIdx = 0;
+            userQuizAnswers = [];
+            document.getElementById('quizHeader').classList.remove('hidden');
+            document.getElementById('quizQuestionContainer').classList.remove('hidden');
+            document.getElementById('quizResultContainer').classList.add('hidden');
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const qObj = quizQuestions[currentQuizIdx];
+            const total = quizQuestions.length;
+
+            document.getElementById('quizProgressText').textContent = `Pregunta ${currentQuizIdx + 1} de ${total}`;
+            document.getElementById('quizProgressBar').style.width = `${((currentQuizIdx + 1) / total) * 100}%`;
+
+            const container = document.getElementById('quizQuestionContainer');
+            const letters = ['A', 'B', 'C', 'D'];
+
+            container.innerHTML = `
+                <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-[#0E1928] leading-snug">${qObj.q}</h3>
+                <div class="grid grid-cols-1 gap-3.5 pt-2">
+                    ${qObj.options.map((opt, idx) => `
+                        <button onclick="selectQuizOption(${idx})" class="w-full p-5 rounded-2xl border-2 border-[#D5E5F5] hover:border-[#1E73D8] hover:bg-[#F2F8FD] text-left flex items-center gap-4 transition-all group">
+                            <span class="w-10 h-10 rounded-xl bg-[#EBF5FC] group-hover:bg-[#1E73D8] group-hover:text-white font-display font-extrabold text-lg text-[#1E73D8] flex items-center justify-center shrink-0 transition">
+                                ${letters[idx]}
+                            </span>
+                            <span class="font-display font-bold text-lg sm:text-xl text-[#0E1928]">${opt}</span>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function selectQuizOption(selectedIdx) {
+            userQuizAnswers.push(selectedIdx);
+            if (currentQuizIdx + 1 < quizQuestions.length) {
+                currentQuizIdx++;
+                renderQuizQuestion();
+            } else {
+                showQuizResults();
+            }
+        }
+
+        function showQuizResults() {
+            document.getElementById('quizHeader').classList.add('hidden');
+            document.getElementById('quizQuestionContainer').classList.add('hidden');
+            const resContainer = document.getElementById('quizResultContainer');
+            resContainer.classList.remove('hidden');
+
+            let score = 0;
+            quizQuestions.forEach((q, idx) => {
+                if (userQuizAnswers[idx] === q.correct) score++;
+            });
+
+            const pct = Math.round((score / quizQuestions.length) * 100);
+            let feedbackTitle = "¡Buen trabajo! Sigamos practicando";
+            let feedbackColor = "text-[#1E73D8]";
+            if (pct >= 80) {
+                feedbackTitle = "¡Excelente dominio del Pasado Simple!";
+                feedbackColor = "text-emerald-600";
+            } else if (pct < 50) {
+                feedbackTitle = "¡Buen inicio! Repasa las reglas con BRAINBOT ENGINE";
+                feedbackColor = "text-[#1557A8]";
+            }
+
+            const reviewHtml = quizQuestions.map((q, idx) => {
+                const userAns = userQuizAnswers[idx];
+                const isRight = userAns === q.correct;
+                return `
+                    <div class="p-5 rounded-2xl border-2 ${isRight ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'}">
+                        <div class="flex items-start gap-3">
+                            <span class="mt-0.5 w-7 h-7 rounded-full flex items-center justify-center shrink-0 font-bold text-white ${isRight ? 'bg-emerald-500' : 'bg-rose-500'}">
+                                ${isRight ? '✓' : '✕'}
+                            </span>
+                            <div class="space-y-1.5">
+                                <p class="font-display font-bold text-base sm:text-lg text-[#0E1928]">${idx + 1}. ${q.q}</p>
+                                <p class="text-sm font-semibold ${isRight ? 'text-emerald-700' : 'text-rose-700'}">
+                                    Tu respuesta: <strong>${q.options[userAns]}</strong>
+                                    ${!isRight ? ` • Correcta: <strong class="text-emerald-700 underline">${q.options[q.correct]}</strong>` : ''}
+                                </p>
+                                <p class="text-sm text-[#5C7085] bg-white/90 p-3 rounded-xl border border-[#D5E5F5]">${q.explanation}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            resContainer.innerHTML = `
+                <div class="text-center bg-[#F2F8FD] rounded-3xl p-8 border border-[#D5E5F5] space-y-4">
+                    <div class="w-24 h-28 mx-auto animate-bot-float">${getBrainbotMascotSVG(false)}</div>
+                    <span class="px-4 py-1 rounded-full text-xs font-extrabold bg-[#0E1928] text-[#38E4FF] uppercase">Resultados del Diagnóstico</span>
+                    <h3 class="font-display font-extrabold text-3xl sm:text-4xl ${feedbackColor}">${feedbackTitle}</h3>
+                    <div class="flex justify-center items-baseline gap-2 py-2">
+                        <span class="font-display font-extrabold text-6xl text-[#0E1928]">${score}</span>
+                        <span class="text-2xl font-bold text-[#5C7085]">/ ${quizQuestions.length} (${pct}%)</span>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-3 pt-2">
+                        <button onclick="initQuiz()" class="px-6 py-3.5 rounded-2xl bg-[#1E73D8] hover:bg-[#1557A8] text-white font-display font-bold text-base flex items-center gap-2 shadow-md transition">
+                            <i data-lucide="rotate-ccw" class="w-5 h-5"></i> Reiniciar Cuestionario
+                        </button>
+                        <button onclick="shuffleAndRestartQuiz()" class="px-6 py-3.5 rounded-2xl bg-white hover:bg-[#EBF5FC] border border-[#D5E5F5] text-[#0E1928] font-display font-bold text-base flex items-center gap-2 transition">
+                            <i data-lucide="shuffle" class="w-5 h-5 text-[#1E73D8]"></i> Mezclar Preguntas
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <h4 class="font-display font-extrabold text-xl text-[#0E1928]">Revisión Detallada:</h4>
+                    ${reviewHtml}
+                </div>
+            `;
+            refreshIcons();
+        }
+
+        function shuffleAndRestartQuiz() {
+            initQuiz();
+            quizQuestions.sort(() => Math.random() - 0.5);
+            renderQuizQuestion();
+        }
+
+        // =========================================================================
+        // 8. SECCIÓN 4: EJERCICIOS DE REGLAS ORTOGRÁFICAS DE LA -ED
+        // =========================================================================
+        let currentExMode = 'typeA';
+        let exCorrectCount = 0;
+        let exTotalCount = 0;
+        let currentExerciseData = null;
+
+        const REGULAR_VERBS_POOL = VERB_DATABASE.filter(v => v.type === 'regular');
+
+        const SENTENCE_CORRECTION_POOL = [
+            { wrongSentence: "Yesterday she studyed English for two hours.", wrongWord: "studyed", rightWord: "studied", rightSentence: "Yesterday she studied English for two hours.", rule: "Consonante + y → se cambia la 'y' por 'i' y se añade -ed (studied)." },
+            { wrongSentence: "The car stoped suddenly at the red light.", wrongWord: "stoped", rightWord: "stopped", rightSentence: "The car stopped suddenly at the red light.", rule: "Patrón CVC (s-t-o-p): se duplica la 'p' final y se añade -ed (stopped)." },
+            { wrongSentence: "We plaied video games after finishing our homework.", wrongWord: "plaied", rightWord: "played", rightSentence: "We played video games after finishing our homework.", rule: "Vocal + y: 'play' tiene una vocal antes de la 'y', así que conserva la 'y' → played." },
+            { wrongSentence: "They danceed all night at the school festival.", wrongWord: "danceed", rightWord: "danced", rightSentence: "They danced all night at the school festival.", rule: "Como 'dance' ya termina en -e, solo se añade -d (danced)." },
+            { wrongSentence: "We planed our summer vacation last week.", wrongWord: "planed", rightWord: "planned", rightSentence: "We planned our summer vacation last week.", rule: "Patrón CVC (p-l-a-n): se duplica la 'n' y se añade -ed (planned)." },
+            { wrongSentence: "He tryed to open the heavy door.", wrongWord: "tryed", rightWord: "tried", rightSentence: "He tried to open the heavy door.", rule: "Consonante (r) + y → se cambia 'y' por 'i' + -ed (tried)." },
+            { wrongSentence: "She liveed in Madrid when she was a child.", wrongWord: "liveed", rightWord: "lived", rightSentence: "She lived in Madrid when she was a child.", rule: "Termina en -e muda: solo se añade -d (lived)." },
+            { wrongSentence: "The baby cryed loudly during the night.", wrongWord: "cryed", rightWord: "cried", rightSentence: "The baby cried loudly during the night.", rule: "Consonante (r) + y → se cambia 'y' por 'i' + -ed (cried)." }
+        ];
+
+        function setExerciseMode(mode) {
+            currentExMode = mode;
+            ['typeA', 'typeB', 'typeC'].forEach(m => {
+                const btn = document.getElementById(`ex-mode-${m}`);
+                if (m === mode) {
+                    btn.className = "ex-mode-btn p-4 rounded-2xl border-2 border-[#1E73D8] bg-[#EBF5FC] text-left transition shadow-xs";
+                } else {
+                    btn.className = "ex-mode-btn p-4 rounded-2xl border-2 border-[#D5E5F5] bg-white hover:border-[#1E73D8]/50 text-left transition";
+                }
+            });
+            generateNewExercise();
+        }
+
+        function generateNewExercise() {
+            const workspace = document.getElementById('exerciseWorkspace');
+
+            if (currentExMode === 'typeA') {
+                const verb = REGULAR_VERBS_POOL[Math.floor(Math.random() * REGULAR_VERBS_POOL.length)];
+                currentExerciseData = { mode: 'typeA', verb };
+
+                workspace.innerHTML = `
+                    <div class="space-y-5">
+                        <span class="inline-block px-3 py-1 rounded-lg text-xs font-extrabold bg-[#1E73D8] text-white">MODO A • COMPLETAR VERBO REGULAR</span>
+                        <h3 class="font-display font-bold text-xl sm:text-2xl text-[#0E1928]">
+                            Escribe el pasado simple del verbo: <span class="text-[#1E73D8] font-extrabold text-3xl ml-1">${verb.inf}</span> <span class="text-base font-normal text-[#5C7085]">(${verb.meaning})</span>
+                        </h3>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="exTypeAInput" placeholder="Escribe aquí el verbo en pasado..." autocomplete="off"
+                                onkeydown="if(event.key==='Enter') checkExerciseA()"
+                                class="flex-1 px-5 py-4 text-xl font-bold bg-white border-2 border-[#D5E5F5] rounded-2xl focus:border-[#1E73D8] outline-none text-[#0E1928]">
+                            <button id="exCheckBtn" onclick="checkExerciseA()" class="px-8 py-4 rounded-2xl bg-[#1E73D8] hover:bg-[#1557A8] text-white font-display font-bold text-lg shadow-sm transition">
+                                Comprobar
+                            </button>
+                        </div>
+                        <div id="exFeedbackArea" class="hidden"></div>
+                    </div>
+                `;
+                setTimeout(() => document.getElementById('exTypeAInput')?.focus(), 50);
+
+            } else if (currentExMode === 'typeB') {
+                const verb = REGULAR_VERBS_POOL[Math.floor(Math.random() * REGULAR_VERBS_POOL.length)];
+                currentExerciseData = { mode: 'typeB', verb };
+
+                const rulesOptions = [
+                    { code: 'ed', label: 'Regla General: Añadir -ed directamente' },
+                    { code: 'd', label: 'Termina en -e: Añadir solo -d' },
+                    { code: 'ied', label: 'Consonante + y: Cambiar "y" por -ied' },
+                    { code: 'cvc', label: 'CVC Acentuada: Doblar consonante + -ed' }
+                ];
+
+                workspace.innerHTML = `
+                    <div class="space-y-5">
+                        <span class="inline-block px-3 py-1 rounded-lg text-xs font-extrabold bg-[#0E1928] text-[#38E4FF]">MODO B • IDENTIFICAR REGLA ORTOGRÁFICA</span>
+                        <h3 class="font-display font-bold text-xl sm:text-2xl text-[#0E1928]">
+                            ¿Qué regla de la <span class="text-[#1E73D8]">-ed</span> se aplica al verbo <span class="underline decoration-[#19D3FF] font-extrabold text-3xl mx-1">${verb.inf}</span>?
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="exTypeBOptions">
+                            ${rulesOptions.map(opt => `
+                                <button onclick="checkExerciseB('${opt.code}')" class="p-4 rounded-2xl bg-white hover:bg-[#EBF5FC] border-2 border-[#D5E5F5] hover:border-[#1E73D8] text-left font-bold text-base text-[#0E1928] transition">
+                                    ${opt.label}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div id="exFeedbackArea" class="hidden"></div>
+                    </div>
+                `;
+
+            } else if (currentExMode === 'typeC') {
+                const item = SENTENCE_CORRECTION_POOL[Math.floor(Math.random() * SENTENCE_CORRECTION_POOL.length)];
+                currentExerciseData = { mode: 'typeC', item };
+
+                const highlightedSentence = item.wrongSentence.replace(
+                    item.wrongWord,
+                    `<span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded-lg border-b-2 border-rose-400 font-extrabold">${item.wrongWord}</span>`
+                );
+
+                workspace.innerHTML = `
+                    <div class="space-y-5">
+                        <span class="inline-block px-3 py-1 rounded-lg text-xs font-extrabold bg-sky-100 text-[#1557A8]">MODO C • CORREGIR EL ERROR ORTOGRÁFICO</span>
+                        <p class="text-[#5C7085] font-semibold">La siguiente oración tiene un error en el verbo en pasado simple. Escribe la forma correcta del verbo:</p>
+                        <div class="bg-white p-5 rounded-2xl border border-[#D5E5F5] text-xl sm:text-2xl font-display font-bold text-[#0E1928]">
+                            "${highlightedSentence}"
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="exTypeCInput" placeholder="Escribe el verbo corregido..." autocomplete="off"
+                                onkeydown="if(event.key==='Enter') checkExerciseC()"
+                                class="flex-1 px-5 py-4 text-xl font-bold bg-white border-2 border-[#D5E5F5] rounded-2xl focus:border-[#1E73D8] outline-none text-[#0E1928]">
+                            <button id="exCheckBtn" onclick="checkExerciseC()" class="px-8 py-4 rounded-2xl bg-[#1E73D8] hover:bg-[#1557A8] text-white font-display font-bold text-lg shadow-sm transition">
+                                Verificar Corrección
+                            </button>
+                        </div>
+                        <div id="exFeedbackArea" class="hidden"></div>
+                    </div>
+                `;
+                setTimeout(() => document.getElementById('exTypeCInput')?.focus(), 50);
+            }
+        }
+
+        function updateExerciseScoreUI() {
+            document.getElementById('exScoreDisplay').textContent = `${exCorrectCount} / ${exTotalCount}`;
+        }
+
+        function showExerciseFeedback(isCorrect, title, explanation, speakWord) {
+            exTotalCount++;
+            if (isCorrect) {
+                exCorrectCount++;
+                triggerMascotCelebration('exerciseMascotSlot');
+            }
+            updateExerciseScoreUI();
+
+            const safeSpeak = speakWord.replace(/'/g, "\\'");
+            const fb = document.getElementById('exFeedbackArea');
+            fb.classList.remove('hidden');
+            fb.innerHTML = `
+                <div class="p-5 rounded-2xl border-2 ${isCorrect ? 'bg-emerald-50 border-emerald-300 text-emerald-950' : 'bg-rose-50 border-rose-300 text-rose-950'} space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 font-display font-extrabold text-xl">
+                            <span>${isCorrect ? '✅ ¡Correcto!' : '❌ Incorrecto'}</span>
+                            <span class="text-base font-bold opacity-90">— ${title}</span>
+                        </div>
+                        <button onclick="speakText('${safeSpeak}', this)" class="px-3.5 py-2 rounded-xl bg-white shadow-xs font-bold text-sm text-[#1E73D8] flex items-center gap-1.5 hover:bg-[#EBF5FC]">
+                            <i data-lucide="volume-2" class="w-4 h-4"></i> Escuchar
+                        </button>
+                    </div>
+                    <p class="text-sm sm:text-base leading-relaxed">${explanation}</p>
+                    <div class="pt-1">
+                        <button onclick="generateNewExercise()" class="px-6 py-3 rounded-xl bg-[#0E1928] hover:bg-[#1E73D8] text-white font-display font-bold text-base inline-flex items-center gap-2 transition">
+                            Siguiente Ejercicio <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            refreshIcons();
+            speakText(speakWord);
+        }
+
+        function checkExerciseA() {
+            const input = document.getElementById('exTypeAInput');
+            const val = input.value.trim().toLowerCase();
+            if (!val) return;
+            input.disabled = true;
+            document.getElementById('exCheckBtn').disabled = true;
+
+            const v = currentExerciseData.verb;
+            const isCorrect = val === v.past.toLowerCase();
+            showExerciseFeedback(isCorrect, `${v.inf} → ${v.past}`, v.ruleDesc, v.past);
+        }
+
+        function checkExerciseB(selectedCode) {
+            const btns = document.querySelectorAll('#exTypeBOptions button');
+            btns.forEach(b => b.disabled = true);
+
+            const v = currentExerciseData.verb;
+            const isCorrect = selectedCode === v.ruleCode;
+            showExerciseFeedback(isCorrect, `${v.inf} → ${v.past} (${v.ruleName})`, v.ruleDesc, v.past);
+        }
+
+        function checkExerciseC() {
+            const input = document.getElementById('exTypeCInput');
+            const val = input.value.trim().toLowerCase();
+            if (!val) return;
+            input.disabled = true;
+            document.getElementById('exCheckBtn').disabled = true;
+
+            const item = currentExerciseData.item;
+            const isCorrect = val === item.rightWord.toLowerCase();
+            showExerciseFeedback(
+                isCorrect,
+                `Forma correcta: ${item.rightWord}`,
+                `${item.rule} Oración completa: "${item.rightSentence}"`,
+                item.rightSentence
+            );
+        }
+
+        // =========================================================================
+        // 9. SECCIÓN 5: MINI-JUEGO "CONTRA EL RELOJ: BRAINBOT CHALLENGE"
+        // =========================================================================
+        let gameTimerInterval = null;
+        let gameTimeLeft = 45;
+        let gameScore = 0;
+        let gameStreak = 0;
+        let gameMaxStreak = 0;
+        let gameCorrectAnswers = 0;
+        let gameHighScore = 0;
+        let gameSoundEnabled = true;
+        let currentGameVerb = null;
+        let audioCtx = null;
+
+        function playSynthTone(type) {
+            if (!gameSoundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(783.99, audioCtx.currentTime + 0.12);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.2);
+                } else {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(160, audioCtx.currentTime + 0.22);
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.25);
+                }
+            } catch (e) {}
+        }
+
+        function toggleGameSound() {
+            gameSoundEnabled = !gameSoundEnabled;
+            const btn = document.getElementById('gameSoundToggleBtn');
+            btn.innerHTML = gameSoundEnabled
+                ? `<i data-lucide="volume-2" class="w-5 h-5 text-[#1E73D8]"></i> <span>Sonido: ON</span>`
+                : `<i data-lucide="volume-x" class="w-5 h-5 text-[#5C7085]"></i> <span>Sonido: OFF</span>`;
+            refreshIcons();
+        }
+
+        function generateDistractors(verbObj) {
+            const correct = verbObj.past;
+            const distractors = new Set();
+
+            if (verbObj.type === 'regular') {
+                distractors.add(verbObj.inf + 'ed');
+                distractors.add(verbObj.inf + 'd');
+                if (verbObj.inf.endsWith('y')) {
+                    distractors.add(verbObj.inf.slice(0, -1) + 'ied');
+                    distractors.add(verbObj.inf + 'ed');
+                }
+                const last = verbObj.inf.slice(-1);
+                distractors.add(verbObj.inf + last + 'ed');
+                distractors.add(verbObj.inf + 's');
+            } else {
+                distractors.add(verbObj.inf + 'ed');
+                distractors.add(verbObj.inf + 'd');
+                const others = VERB_DATABASE.filter(v => v.type === 'irregular' && v.inf !== verbObj.inf);
+                while (distractors.size < 5) {
+                    const rand = others[Math.floor(Math.random() * others.length)];
+                    distractors.add(rand.past);
+                }
+            }
+
+            distractors.delete(correct);
+            const arr = Array.from(distractors).slice(0, 3);
+            while (arr.length < 3) {
+                arr.push(verbObj.inf + 'ing');
+            }
+            return [correct, ...arr].sort(() => Math.random() - 0.5);
+        }
+
+        function startGame() {
+            gameTimeLeft = 45;
+            gameScore = 0;
+            gameStreak = 0;
+            gameMaxStreak = 0;
+            gameCorrectAnswers = 0;
+
+            document.getElementById('gameStartScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.add('hidden');
+            document.getElementById('gamePlayScreen').classList.remove('hidden');
+
+            updateGameHUD();
+            nextGameRound();
+
+            if (gameTimerInterval) clearInterval(gameTimerInterval);
+            gameTimerInterval = setInterval(() => {
+                gameTimeLeft--;
+                updateGameHUD();
+                if (gameTimeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function updateGameHUD() {
+            document.getElementById('gameTimerDisplay').textContent = `${gameTimeLeft}s`;
+            document.getElementById('gameScoreDisplay').textContent = gameScore;
+            document.getElementById('gameStreakDisplay').textContent = `${gameStreak} ⚡`;
+            document.getElementById('gameTimeBar').style.width = `${(gameTimeLeft / 45) * 100}%`;
+
+            const timerEl = document.getElementById('gameTimerDisplay');
+            if (gameTimeLeft <= 10) {
+                timerEl.classList.remove('text-[#38E4FF]');
+                timerEl.classList.add('text-rose-400');
+            } else {
+                timerEl.classList.add('text-[#38E4FF]');
+                timerEl.classList.remove('text-rose-400');
+            }
+        }
+
+        function nextGameRound() {
+            const pool = VERB_DATABASE.filter(v => v.inf !== 'be');
+            currentGameVerb = pool[Math.floor(Math.random() * pool.length)];
+
+            const hintEl = document.getElementById('gameVerbTypeHint');
+            hintEl.textContent = currentGameVerb.type === 'regular' ? 'VERBO REGULAR' : 'VERBO IRREGULAR';
+            hintEl.className = currentGameVerb.type === 'regular'
+                ? 'inline-block px-3.5 py-1 rounded-full text-xs font-extrabold bg-[#EBF5FC] text-[#1E73D8] uppercase'
+                : 'inline-block px-3.5 py-1 rounded-full text-xs font-extrabold bg-[#0E1928] text-[#38E4FF] uppercase';
+
+            document.getElementById('gamePromptVerb').textContent = currentGameVerb.inf;
+            document.getElementById('gamePromptMeaning').textContent = `(${currentGameVerb.meaning})`;
+
+            const options = generateDistractors(currentGameVerb);
+            const grid = document.getElementById('gameOptionsGrid');
+
+            grid.innerHTML = options.map(opt => {
+                const safeOpt = opt.replace(/'/g, "\\'");
+                return `
+                <button onclick="handleGameAnswer('${safeOpt}', this)" class="py-5 px-6 rounded-2xl bg-white hover:bg-[#EBF5FC] border-2 border-[#D5E5F5] hover:border-[#1E73D8] font-display font-extrabold text-2xl sm:text-3xl text-[#0E1928] shadow-xs active:scale-95 transition-all">
+                    ${opt}
+                </button>`;
+            }).join('');
+        }
+
+        function handleGameAnswer(chosen, btnEl) {
+            const isCorrect = chosen === currentGameVerb.past;
+            const allBtns = document.querySelectorAll('#gameOptionsGrid button');
+            allBtns.forEach(b => b.disabled = true);
+
+            if (isCorrect) {
+                playSynthTone('correct');
+                triggerMascotCelebration('gameMiniMascotSlot');
+                btnEl.classList.remove('bg-white', 'border-[#D5E5F5]');
+                btnEl.classList.add('bg-emerald-500', 'border-emerald-600', 'text-white');
+                gameStreak++;
+                if (gameStreak > gameMaxStreak) gameMaxStreak = gameStreak;
+                gameCorrectAnswers++;
+                const bonus = Math.min(gameStreak * 20, 100);
+                gameScore += (100 + bonus);
+            } else {
+                playSynthTone('wrong');
+                btnEl.classList.remove('bg-white', 'border-[#D5E5F5]');
+                btnEl.classList.add('bg-rose-500', 'border-rose-600', 'text-white');
+                gameStreak = 0;
+
+                allBtns.forEach(b => {
+                    if (b.textContent.trim() === currentGameVerb.past) {
+                        b.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900');
+                    }
+                });
+            }
+
+            updateGameHUD();
+            setTimeout(() => {
+                if (gameTimeLeft > 0) nextGameRound();
+            }, 420);
+        }
+
+        function endGame() {
+            clearInterval(gameTimerInterval);
+            document.getElementById('gamePlayScreen').classList.add('hidden');
+            document.getElementById('gameOverScreen').classList.remove('hidden');
+
+            if (gameScore > gameHighScore) {
+                gameHighScore = gameScore;
+                document.getElementById('highScoreStart').textContent = gameHighScore;
+            }
+
+            document.getElementById('finalGameScore').textContent = gameScore;
+            document.getElementById('finalGameStats').textContent = `${gameCorrectAnswers} aciertos / ${gameMaxStreak} ⚡`;
+
+            let msg = "¡Gran esfuerzo! Sigue practicando para superar tu récord.";
+            if (gameScore >= 1500) msg = "¡Impresionante! Eres un verdadero maestro de BRAINBOT ENGINE 🏆";
+            else if (gameScore >= 800) msg = "¡Muy bien hecho! Excelente dominio y rapidez 👏";
+            document.getElementById('gameOverMessage').textContent = msg;
+        }
+
+        // =========================================================================
+        // 10. INICIALIZACIÓN AL CARGAR LA PÁGINA
+        // =========================================================================
+        function initApp() {
+            document.getElementById('headerMascotSlot').innerHTML = getBrainbotMascotSVG(true);
+            document.getElementById('heroMascotSlot').innerHTML = getBrainbotMascotSVG(false);
+            document.getElementById('exerciseMascotSlot').innerHTML = getBrainbotMascotSVG(true);
+            document.getElementById('gameMascotSlot').innerHTML = getBrainbotMascotSVG(false);
+            document.getElementById('gameMiniMascotSlot').innerHTML = getBrainbotMascotSVG(true);
+            document.getElementById('gameOverMascotSlot').innerHTML = getBrainbotMascotSVG(false);
+
+            renderDictionaryResult(analyzeVerbWithAI('study'));
+            renderPreloadedVerbsList();
+            renderExploreGrid();
+            initQuiz();
+            generateNewExercise();
+            refreshIcons();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
